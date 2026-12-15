@@ -221,7 +221,7 @@ sceneUI=createSceneUI({getState:()=>state,save,renderGame,toast,assetUrl,readIma
 gemUI=createGemUI({getState:()=>state,save,toast,readImage,assetUrl,resumeRewards,onChange:markSettingsChanged,discoveryDialogue:()=>dialogueUI.discoveryCue(),onDiscoveryAudioChange:()=>dialogueUI?.updateAudioUI()});
 dollUI=createDollUI({getState:()=>state,save,renderGame,toast,assetUrl,navigate:showPage,finishPortal:finishDollPortal,resumeRewards});
 dialogueUI=createDialogueUI({getState:()=>state,toast,onChange:markSettingsChanged,onLayout:()=>layoutCharacterScene(document),getDiscoveryOriginal:()=>state.gems.discoveryAudio||state.builtInImages?.discoveryAudio||assetUrl('discovery-audio'),getDiscoveryDraft:()=>gemUI.discoveryAudio(),getDiscoveryFallback:()=>state.builtInImages?.discoveryAudio||assetUrl('discovery-audio')});
-homeUI=createHomeUI();qbankUI=createQbankUI();settingsUI=createSettingsUI({isDirty:()=>settingsDirty});starsUI=createStarsUI({getState:()=>state,save,refresh:renderAdventureStats});minigamesUI=createMinigamesUI();
+homeUI=createHomeUI();qbankUI=createQbankUI();settingsUI=createSettingsUI({isDirty:()=>settingsDirty});starsUI=createStarsUI({getState:()=>state,save,refresh:renderAdventureStats});minigamesUI=createMinigamesUI({getState:()=>state});
 init();
 
 function markEventSettingsChanged(){eventSettingsDirty=true;eventSettingsRevision++;queueMicrotask(()=>qbankUI?.eventStatus());$('#event-settings-status').textContent='尚有未儲存的變更'}
