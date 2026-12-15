@@ -6,6 +6,29 @@
     "icon": "🎈",
     "preview": "minigames/balloon-adventure/preview.webp",
     "path": "minigames/balloon-adventure/index.html",
-    "storage": {"localStorage": ["balloon-adventure-"], "indexedDB": ["balloon-adventure"]}
+    "storage": {
+      "localStorage": [
+        "balloon-adventure-"
+      ],
+      "indexedDB": [
+        "balloon-adventure"
+      ]
+    }
+  },
+  {
+    "id": "snakes-ladders",
+    "title": "蛇梯棋",
+    "description": "擲骰子前進，踩梯子往上爬、遇到蛇溜下來，每格都有一道題。",
+    "icon": "🐍",
+    "preview": "minigames/snakes-ladders/preview.webp",
+    "path": "minigames/snakes-ladders/index.html",
+    "storage": {
+      "localStorage": [
+        "snakes-ladders-"
+      ],
+      "indexedDB": [
+        "snakes-ladders"
+      ]
+    }
   }
 ]
