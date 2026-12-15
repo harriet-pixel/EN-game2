@@ -21,3 +21,9 @@ minigames/
 - `title`：遊戲名稱（必填）
 - `path`：入口檔案，必須在 `minigames/` 底下、以 `.html` 結尾（必填）
 - `description`、`icon`：說明文字和圖示（選填）
+
+## 共用的老師頭像
+
+老師角色的頭像放在 `minigames/shared/teacher.webp`，所有小遊戲都用同一張。
+遊戲裡直接引用即可（遊戲在 `minigames/<遊戲名>/index.html` 時，路徑是 `../shared/teacher.webp`）。
+想換頭像時，只要替換這一個檔案，所有遊戲都會一起更新。
