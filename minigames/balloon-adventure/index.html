@@ -109,10 +109,6 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .big.alt{background:linear-gradient(180deg,#B88DF0,#9B5DE5);box-shadow:0 7px 0 #6F38B8}
 .start-riders{display:flex;gap:30px}
 .modes{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
-#gem-pop{position:absolute;right:clamp(240px,28%,360px);bottom:clamp(90px,16vh,160px);z-index:32;display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:20px;background:#fff;box-shadow:0 8px 24px #0003;font-size:clamp(18px,2.8vh,24px);font-weight:700;animation:gempop 2.6s ease forwards;pointer-events:none}
-#gem-pop img{width:clamp(48px,8vh,72px);height:auto;filter:drop-shadow(0 3px 4px #0003)}
-#gem-pop small{display:block;font-size:.7em;color:#7A6A92;font-weight:600}
-@keyframes gempop{0%{opacity:0;transform:translateY(20px) scale(.6)}12%{opacity:1;transform:translateY(0) scale(1.08)}20%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
 .summary{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .summary .who{display:flex;align-items:center;gap:8px;padding:6px 16px 6px 6px;border-radius:999px;background:#ffffffe6;font-size:clamp(18px,3vh,26px);font-weight:700}
 .summary .avatar{width:44px;border-width:3px}
@@ -438,14 +434,13 @@ function popBalloon(i){if(locked||journey.phase!=='play'||journey.popped[i])retu
  undoStack.push(clone(journey));
  const el=$('#balloons').children[i],r=el.getBoundingClientRect(),owner=ownerOf(journey.selected);
  const num=journey.selected;journey.popped[i]=true;journey.used[num]=true;journey.by[num]=owner;journey.lastOwner=owner;journey.selected=null;
- if(owner==='b'){const dropGem=Math.random()<GEM_CHANCE;const reward={id:'balloon:'+journey.id+':'+num,source:'氣球大冒險',stars:settings.stars,gem:dropGem};if(settings.stars>0||dropGem)sendReward(reward).then(res=>{if(res?.gem)setTimeout(()=>showGem(res.gem),650)})}
+ if(owner==='b'){const dropGem=Math.random()<GEM_CHANCE;const reward={id:'balloon:'+journey.id+':'+num,source:'氣球大冒險',stars:settings.stars,gem:dropGem};if(settings.stars>0||dropGem)sendReward(reward).then(res=>{if(dropGem&&res?.queued)setTimeout(()=>toast('💎 寶石掉落！回到苔光之境網站就能看到'),650)})}
  const finished=poppedCount()===journey.count;if(finished){journey.phase='landed';journey.place=PLACES[Math.floor(Math.random()*PLACES.length)].id}
  persist();setLocked(true);sfx.pop();el.classList.add('popping');burst(r.left+r.width/2,r.top+r.height/2,COLORS[i%COLORS.length]);
  setTimeout(()=>{el.classList.remove('popping');el.classList.add('popped');drawStrings();renderNumbers();renderProgress();renderRiders();cheer()},280);
  setTimeout(()=>{if(finished)land();else setLocked(false)},finished?1300:900)}
 function renderGacha(){const row=$('#gacha-row'),note=$('#gacha-note');const on=settings.gacha&&journey?.phase==='landed';row.hidden=!on||journey.card!=='none';
  note.textContent=!on?'':journey.card==='sent'?(siteApi()?'卡牌已送到網站，選一張翻開吧！':'卡牌已排隊，回到苔光之境網站就能翻牌。'):journey.card==='skipped'?'這次沒有抽卡。':''}
-function showGem(g){document.querySelector('#gem-pop')?.remove();const box=document.createElement('div');box.id='gem-pop';if(g.image){const img=new Image();img.src=g.image;img.alt='';box.append(img)}else box.append(Object.assign(document.createElement('span'),{textContent:'💎',style:'font-size:48px'}));const t=document.createElement('div');t.textContent='寶石掉落！';const sm=document.createElement('small');sm.textContent=g.name?(g.name+(g.isNew?'・新發現！':'')):'回到網站的寶石圖鑑就能看到';t.append(sm);box.append(t);$('#game').append(box);sfx.gem();box.addEventListener('animationend',()=>box.remove())}
 function land(){const place=PLACES.find(p=>p.id===journey.place)||PLACES[0];$('#scene').innerHTML=sceneSvg(place.id);$('#landed-text').textContent=`哇！我們降落在${place.name}了！`;renderGacha();$('#lander-riders').replaceChildren(...riderKeys().map(k=>{const r=riderEl(k,false);r.querySelector('.name').remove();return r}));$('#summary').replaceChildren(...riderKeys().map(k=>{const w=document.createElement('div');w.className='who';const av=document.createElement('div');av.className='avatar';av.style.setProperty('--pc',`var(--${k})`);av.style.borderColor=`var(--${k})`;av.style.backgroundImage=`url("${playerAvatar(k)}")`;w.append(av,document.createTextNode(`${playerName(k)}  答了 ${tally(k)} 題`+(k==='b'&&settings.stars>0?`・⭐ ${tally(k)*settings.stars}`:'')));return w}));
  const lander=$('#lander'),panel=$('.landed-panel');[lander,panel].forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''});
  show('landed');sfx.land();setTimeout(()=>setLocked(false),3000)}
