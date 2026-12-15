@@ -2459,3 +2459,25 @@ body[data-appearance] #minigames .minigames-card { display:flex; flex-direction:
 #minigames .minigames-bar strong { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; font-size:calc(1.1rem * var(--font-scale,1)); }
 #minigames .minigames-bar a { text-decoration:none; }
 #minigames #minigames-frame { flex:1; width:100%; min-height:0; border:1px solid var(--line); border-radius:14px; background:#fff; }
+
+/* ===== Collapsible sidebar ===== */
+.sidebar-toggle { align-self:flex-end; width:32px; height:32px; margin:-6px 0 -10px; padding:0; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--muted); font-size:16px; line-height:1; cursor:pointer; box-shadow:none; }
+.sidebar-toggle:hover { color:var(--ink); border-color:var(--gold); }
+@media (min-width:761px) {
+ body.sidebar-collapsed { --sidebar-width:76px; }
+ body.sidebar-collapsed header.site-sidebar { padding-left:8px; padding-right:8px; }
+ body.sidebar-collapsed .site-sidebar .brand { justify-content:center; }
+ body.sidebar-collapsed .site-sidebar .brand > span:last-child { display:none; }
+ body.sidebar-collapsed .sidebar-toggle { align-self:center; margin:0; }
+ body.sidebar-collapsed #site-navigation .nav { justify-content:center; font-size:23px; padding:10px 6px; }
+ body.sidebar-collapsed #site-navigation .nav > span, body.sidebar-collapsed #site-navigation .nav > b { display:none; }
+ body.sidebar-collapsed #site-navigation .stars-nav > b { position:absolute; top:1px; right:0; display:block; margin:0; padding:1px 3px; font-size:calc(.5rem * var(--font-scale,1)); line-height:1; }
+ body.sidebar-collapsed .site-sidebar .saved { display:none; }
+ body.sidebar-collapsed .site-sidebar .header-right { flex-direction:column; }
+}
+@media (max-width:760px) { .sidebar-toggle { display:none; } }
+
+#minigames .page-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+#minigames .minigames-backup { display:flex; gap:10px; flex-wrap:wrap; }
+#minigames .minigames-backup-status { min-height:1.4em; margin:0 0 12px; color:var(--muted); font-size:calc(.85rem * var(--font-scale,1)); }
+#minigames .minigames-backup-status:empty { margin:0; min-height:0; }
