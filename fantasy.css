@@ -2366,3 +2366,25 @@ body[data-appearance] #stars-page .stars-primary { min-height:44px; padding:8px 
 #stars-page h1 { display:flex; align-items:center; gap:.25em; letter-spacing:.02em; }
 #stars-page .stars-stage::before { border:0; border-radius:0; clip-path:none; background:linear-gradient(var(--gold),var(--gold)) left top/18px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) left top/2px 18px no-repeat,linear-gradient(var(--gold),var(--gold)) right top/18px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) right top/2px 18px no-repeat,linear-gradient(var(--gold),var(--gold)) left bottom/18px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) left bottom/2px 18px no-repeat,linear-gradient(var(--gold),var(--gold)) right bottom/18px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) right bottom/2px 18px no-repeat; }
 @media(max-width:700px) { #stars-page h1 { font-size:calc(1.15rem * var(--font-scale,1)); } }
+
+/* ===== Stars page: profile-card layout (ported from 集點系統.html) ===== */
+#stars-page .stars-stage { --stars-av:clamp(96px,19dvh,150px); display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:clamp(8px,1.8dvh,16px); width:min(100%,420px); justify-self:center; align-self:center; max-height:100%; padding:0 22px 26px; overflow-x:hidden; overflow-y:auto; scrollbar-width:thin; border:2px solid var(--line); border-radius:30px; background:var(--stars-panel); box-shadow:0 16px 40px color-mix(in srgb,var(--green) 28%,transparent); }
+#stars-page .stars-stage::before, #stars-page .stars-stage::after { display:none; }
+#stars-page .stars-banner { position:relative; flex:none; width:calc(100% + 44px); height:clamp(56px,12dvh,104px); margin:0 -22px; overflow:hidden; background:linear-gradient(135deg,var(--green),var(--gold)); }
+#stars-page .stars-banner::before, #stars-page .stars-banner::after { content:''; position:absolute; border-radius:50%; background:rgba(255,255,255,.26); }
+#stars-page .stars-banner::before { width:90px; height:90px; top:-32px; right:26px; }
+#stars-page .stars-banner::after { width:56px; height:56px; bottom:-20px; left:30px; }
+#stars-page .stars-identity { flex-direction:column; gap:10px; margin-top:calc(var(--stars-av) / -2); position:relative; z-index:1; }
+#stars-page .stars-avatar { width:var(--stars-av); height:var(--stars-av); border:6px solid var(--stars-panel); box-shadow:0 0 0 4px var(--green),0 10px 24px rgba(0,0,0,.35); background:var(--stars-card); }
+#stars-page #stars-player-name { max-width:100%; font-size:calc(1.5rem * var(--font-scale,1)); letter-spacing:.04em; text-align:center; }
+#stars-page .stars-score { display:flex; flex-direction:column; align-items:center; gap:6px; }
+#stars-page .stars-score > span { font-size:calc(.75rem * var(--font-scale,1)); letter-spacing:.3em; }
+#stars-page .stars-score > strong { padding:2px 26px; border:2px dashed color-mix(in srgb,var(--gold) 55%,transparent); border-radius:999px; background:color-mix(in srgb,var(--gold) 9%,transparent); }
+body[data-appearance] #stars-page .stars-add { display:flex; align-items:center; justify-content:center; gap:.4em; width:100%; aspect-ratio:auto; margin-top:4px; padding:10px 0; border:0; border-radius:999px; background:linear-gradient(180deg,color-mix(in srgb,var(--green) 70%,var(--gold)),var(--green)); color:var(--ink); font-size:1rem; box-shadow:0 7px 0 color-mix(in srgb,var(--green) 45%,rgba(0,0,0,1)),0 14px 26px color-mix(in srgb,var(--green) 35%,transparent); transition:transform 100ms,box-shadow 100ms,filter 150ms; }
+#stars-page .stars-add-icon { color:var(--gold); font-size:calc(2.4rem * var(--font-scale,1)); line-height:1; }
+#stars-page .stars-add-text { font-size:calc(1.35rem * var(--font-scale,1)); font-weight:bold; letter-spacing:.06em; }
+#stars-page .stars-add:hover { transform:translateY(-2px); }
+#stars-page .stars-add:active { transform:translateY(6px); box-shadow:0 1px 0 color-mix(in srgb,var(--green) 45%,rgba(0,0,0,1)),0 4px 10px color-mix(in srgb,var(--green) 30%,transparent); }
+#stars-page .stars-stat { margin-top:6px; border-radius:999px; }
+@media(max-height:560px) { #stars-page .stars-stage { --stars-av:72px; padding-bottom:16px; } #stars-page .stars-score > span { display:none; } #stars-page #stars-player-name { font-size:calc(1.1rem * var(--font-scale,1)); } #stars-page .stars-add-icon { font-size:calc(1.8rem * var(--font-scale,1)); } #stars-page .stars-add-text { font-size:calc(1.1rem * var(--font-scale,1)); } }
+@media(prefers-reduced-motion:reduce) { body[data-appearance] #stars-page .stars-add { transition:none; } #stars-page .stars-add:hover, #stars-page .stars-add:active { transform:none; } }
