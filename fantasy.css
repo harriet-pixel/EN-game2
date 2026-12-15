@@ -1245,6 +1245,42 @@ body[data-appearance="ice-lake"] :is(.accessory-file-card,.bulk-file-card) { col
 body[data-appearance="ice-lake"] .appearance-options label:has(input:checked) { background:#8FA3E833; border-color:#A5DCFF; }
 
 body[data-appearance="ice-lake"] :is(small,.storage-note,.doll-collection-note,.dialogue-setting-card p,.settings-section small) { color:#C6CEEC; }
+
+/* Cotton Candy: bright, playful light theme; scene artwork and rainbow rewards stay original. */
+body[data-appearance="cotton-candy"] {
+ --bg:#FFF0F8; --ink:#4A2B45; --muted:#8A5A80; --green:#FF6BB5; --gold:#D99A00; --line:#FF6BB54D; --dice-color:#FFE8C2;
+ background:radial-gradient(at 50% 0%,#FFD9EE 0,transparent 60%),#FFF0F8; color:var(--ink);
+}
+body[data-appearance="cotton-candy"] :is(header,aside,.settings-section,.settings-panel,.overview-metric,.question-card,.paper-item,.outfit-card,.scene-setting-card,.dialogue-setting-card,.editor-canvas-panel,.editor-controls,.settings-savebar,.gem-settings-savebar,.library-promo,.test-ribbon) { background:#FFFFFFCC; border-color:var(--line); color:var(--ink); }
+body[data-appearance="cotton-candy"] :is(dialog:not(#image-viewer):not(#gem-discovery):not(#gem-detail),#toast,#answer) { background:#FFFFFF; color:var(--ink); border-color:var(--line); }
+body[data-appearance="cotton-candy"] :is(h1,h2,h3,legend,.brand,.quest-panel h3,.player-name,.settings-section label,.paper-item strong) { color:var(--ink); }
+body[data-appearance="cotton-candy"] :is(.page-heading p,.storage-note,.quest-panel p,.doll-collection-note,footer,.nav,.settings-section p,.settings-section small,.dialogue-setting-card p,.paper-item small,small) { color:var(--muted); }
+body[data-appearance="cotton-candy"] :is(h1 span,.eyebrow,.brand small,.icon-button,.tiny-star,.overview-star,.book-icon) { color:var(--gold); }
+body[data-appearance="cotton-candy"] .primary { background:#D93A8F; color:#fff; border-color:#D93A8F; }
+body[data-appearance="cotton-candy"] .primary:hover { background:#C22D7E; }
+body[data-appearance="cotton-candy"] :is(.secondary,.doll-category-tabs button,.editor-category-picker button,.library-tabs button,#gem-filters button,.batch button) { background:#FFE0F3; color:var(--ink); border-color:var(--line); }
+body[data-appearance="cotton-candy"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background:#FFF7FC; color:var(--ink); border-color:var(--line); }
+body[data-appearance="cotton-candy"] :is(input[type="checkbox"],input[type="radio"],input[type="range"]) { accent-color:#FF6BB5; }
+body[data-appearance="cotton-candy"] #site-navigation .nav.active { color:#C22D7E; background:#FF6BB51F; border-color:var(--line); }
+body[data-appearance="cotton-candy"] #site-navigation .nav.active::after { background:#FF6BB5; }
+body[data-appearance="cotton-candy"] :is(.folder.active,.library-tabs button[aria-selected="true"],.doll-category-tabs button.active,.editor-category-picker button.active,#gem-filters button.active) { background:#D93A8F; color:#fff; border-color:#D93A8F; }
+body[data-appearance="cotton-candy"] .game-frame { border-color:#FFB3D9; }
+body[data-appearance="cotton-candy"] .xp-track i { background:linear-gradient(#FFD6E5,#FF6BB5); }
+body[data-appearance="cotton-candy"] .wardrobe-summary { background:linear-gradient(115deg,#FFFFFF,#FFE8F5) padding-box,linear-gradient(100deg,#FFB3D9,#D9B8FF,#A8E0FF,#FFE08A) border-box; }
+body[data-appearance="cotton-candy"] :is(.accessory-file-card,.bulk-file-card) { color:#4A2B45; }
+body[data-appearance="cotton-candy"] .appearance-options label:has(input:checked) { background:#FF6BB52E; border-color:#FF6BB5; }
+body[data-appearance="cotton-candy"], body[data-appearance="cotton-candy"] #adventure, body[data-appearance="cotton-candy"] dialog.home-dialog {
+ --ui-panel:#FFFFFF; --ui-card:#FFF7FC; --ui-accent:#D93A8F; --ui-accent-text:#FFFFFF; --ui-muted:#8A5A80; --ui-gold:#B87F00; --ui-danger:#C62850; --ui-shadow-modal:0 20px 60px #FF6BB540; --ui-overlay:#4A2B4566;
+ --home-panel:#FFFFFF; --home-card:#FFF7FC; --home-accent:#D93A8F; --home-accent-text:#FFFFFF; --home-muted:#8A5A80; --home-danger:#C62850;
+}
+body[data-appearance="cotton-candy"] #settings-page { --settings-panel:#FFFFFF; --settings-card:#FFF7FC; --settings-accent:#D93A8F; --settings-muted:#8A5A80; }
+body[data-appearance="cotton-candy"] #library { --qbank-panel:#FFFFFF; --qbank-card:#FFF7FC; --qbank-accent:#D93A8F; --qbank-on-accent:#FFFFFF; --qbank-muted:#8A5A80; --qbank-danger:#C62850; }
+body[data-appearance="cotton-candy"] #atelier-view { --atelier-check-a:#FFF7FC; --atelier-check-b:#FFE8F5; }
+body[data-appearance="cotton-candy"] .gem-summary { background:linear-gradient(115deg,#FFE0F3,#FFF3C4); border-color:var(--line); }
+body[data-appearance="cotton-candy"] .gem-summary span { color:#8A5A80; }
+body[data-appearance="cotton-candy"] .gem-summary strong { color:#4A2B45; }
+body[data-appearance="cotton-candy"] #stars-page { --stars-panel:#FFF7FC; --stars-card:#FFFFFF; --stars-accent:#D93A8F; --stars-muted:#8A5A80; }
+body[data-appearance="cotton-candy"] #stars-page .stars-stage { background:linear-gradient(160deg,#FFD9EE,#FFF1BF); }
 .wardrobe-desktop { display: none; }
 @media (min-width: 0px) {
  body[data-appearance] #wardrobe-view {
