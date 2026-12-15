@@ -2535,7 +2535,6 @@ body[data-appearance="cotton-candy"] #portal-reward :is(h2,#reward-title) { colo
 body[data-appearance="cotton-candy"] #portal-reward :is(#reward-instruction,#reward-result,.portal-card small,.reward-category) { color:#8A5A80; }
 body[data-appearance="cotton-candy"] #portal-reward .home-reward-name { color:#4A2B45; }
 body[data-appearance="cotton-candy"] #gem-discovery .mystery-words { color:#4A2B45; text-shadow:none; }
-body[data-appearance="cotton-candy"] #gem-discovery.gem-discovery-overlay { background:#FFF0F8E6; }
 body[data-appearance="cotton-candy"] :is(.scene-title,.scene-title h2,#adventure .scene-title h2) { text-shadow:none; }
 body[data-appearance="cotton-candy"] #adventure .scene-title h2 { color:#4A2B45; }
 
