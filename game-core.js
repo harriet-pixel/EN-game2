@@ -38,6 +38,6 @@ export function getPendingChallenge(state){return state.questions?.find(q=>q.id=
 
 export function answerRewardRange(state){const valid=n=>Number.isInteger(n)&&n>=0&&n<=10000,min=valid(state.rewardMin)?state.rewardMin:25,max=valid(state.rewardMax)?state.rewardMax:25;return {min:Math.min(min,max),max:Math.max(min,max)}}
 
-export function normalizeThemeMode(value){return ['rose-quartz','ice-lake'].includes(value)?value:'obsidian'}
+export function normalizeThemeMode(value){return ['rose-quartz','ice-lake','cotton-candy'].includes(value)?value:'obsidian'}
 
 export function completeAutomaticQuestion(state,id,answer,random=Math.random){const q=getPendingChallenge(state);if(!q||q.id!==id||!isCorrectAnswer(q,answer))return null;state.pendingChallengeId=null;return completeQuestion(state,id,random)}
