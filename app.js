@@ -1,4 +1,5 @@
 import {createStarsUI} from './stars-ui.js';
+import {createMinigamesUI} from './minigames-ui.js';
 import {createSettingsUI} from './settings-ui.js';
 import {isBundledMedia} from './bundled-media.js';
 import {isWebPFile,isImageFile,readWebPData,readImageData} from './image-files.js';
@@ -16,7 +17,7 @@ import {completeAutomaticQuestion,normalizeThemeMode, scenes, stoneType, windowS
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
 const initial=()=>({dialogue:normalizeDialogueSettings(),position:0,xp:0,sceneIndex:0,sceneAnswers:0,sceneTarget:5,rewardMin:25,rewardMax:25,stars:0,disabledFolders:[],themeMode:'obsidian',playerScale:1,fontScale:1,diceScale:1,avatar:'',autoExpandImages:true,repeatQuestions:true,answeredQuestionIds:[],dailyStars:null,events:createDefaultEvents(),playerName:'森林旅人',doll:createPaperDoll(),gems:createGemState(),sceneConfigs:createSceneConfigs(),folders:[],questions:[]});
 let homeUI,dollUI,gemUI,sceneUI,eventUI,backupUI,lastStoneSource=null;const avatarRendered=new WeakMap();
-let settingsUI,starsUI;
+let settingsUI,starsUI,minigamesUI;
 let settingsDirty=false,settingsRevision=0,eventSettingsDirty=false,eventSettingsRevision=0;
 let homeStageColumns=8;
 // Display-only viewport: all 24 generated positions and game state remain intact.
@@ -52,7 +53,7 @@ function renderPortal(){const layer=$('#portal-layer');if(!readyPortal(state)){l
 function assetUrl(file){if(file==='discovery-audio'&&latestDefaults?.gems.discoveryAudio)return latestDefaults.gems.discoveryAudio;const url=new URL('assets/'+file,document.querySelector('link[rel=stylesheet]').href);if(publishedAssetVersions[file])url.searchParams.set('v',publishedAssetVersions[file]);return url.href}
 function renderWardrobe(){dollUI.renderWardrobe()}
 function markSettingsChanged(){settingsDirty=true;settingsRevision++;$('#settings-unsaved-status').textContent='尚有未儲存的變更';settingsUI?.update()}
-function showPage(page){const currentPage=$$('.page').find(p=>!p.classList.contains('hidden'))?.id;if(page===currentPage)return;if(currentPage==='settings-page'&&settingsDirty){if(!confirm('冒險設定尚未儲存，確定離開並捨棄變更？'))return;settingsDirty=false}if(currentPage==='library'&&eventSettingsDirty){if(!confirm('機會與命運尚未儲存，確定離開並捨棄變更？'))return;eventSettingsDirty=false}if(dollUI&&!dollUI.canLeave(page))return;if(currentPage==='stars-page')starsUI.leave();dialogueUI?.stopVoice();$$('.page').forEach(p=>p.classList.toggle('hidden',p.id!==page));$$('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.body.classList.toggle('home-active',page==='adventure');if(page==='adventure'){dollUI.renderLive();renderAdventureStats()}if(page==='stars-page'){dollUI.renderLive();starsUI.enter()}if(page==='gems')gemUI.renderBook();if(page==='library'){renderLibrary();eventUI.populateSettings();eventSettingsDirty=false;eventSettingsRevision=0;$('#event-settings-status').textContent='修改後請儲存機會與命運';qbankUI?.eventStatus()}if(page==='settings-page')populateSettings();if(page==='wardrobe')renderWardrobe();if(page==='doll-editor')dollUI.openEditor()}
+function showPage(page){const currentPage=$$('.page').find(p=>!p.classList.contains('hidden'))?.id;if(page===currentPage)return;if(currentPage==='settings-page'&&settingsDirty){if(!confirm('冒險設定尚未儲存，確定離開並捨棄變更？'))return;settingsDirty=false}if(currentPage==='library'&&eventSettingsDirty){if(!confirm('機會與命運尚未儲存，確定離開並捨棄變更？'))return;eventSettingsDirty=false}if(dollUI&&!dollUI.canLeave(page))return;if(currentPage==='stars-page')starsUI.leave();if(currentPage==='minigames')minigamesUI?.leave();dialogueUI?.stopVoice();$$('.page').forEach(p=>p.classList.toggle('hidden',p.id!==page));$$('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.body.classList.toggle('home-active',page==='adventure');if(page==='adventure'){dollUI.renderLive();renderAdventureStats()}if(page==='stars-page'){dollUI.renderLive();starsUI.enter()}if(page==='gems')gemUI.renderBook();if(page==='minigames')minigamesUI?.enter();if(page==='library'){renderLibrary();eventUI.populateSettings();eventSettingsDirty=false;eventSettingsRevision=0;$('#event-settings-status').textContent='修改後請儲存機會與命運';qbankUI?.eventStatus()}if(page==='settings-page')populateSettings();if(page==='wardrobe')renderWardrobe();if(page==='doll-editor')dollUI.openEditor()}
 function closeDialog(id){if(id==='challenge'&&current)return;if(id==='editor'&&qbankUI&&!qbankUI.canCloseEditor())return;$('#'+id).close()}
 $$('.nav').forEach(b=>b.onclick=()=>showPage(b.dataset.page));$('#open-library').onclick=()=>showPage('library');$('#help').onclick=()=>$('#info').showModal();$$('[data-close]').forEach(b=>b.onclick=()=>closeDialog(b.dataset.close));
 $('#settings-form').addEventListener('input',markSettingsChanged);$('#settings-form').addEventListener('change',markSettingsChanged);
@@ -220,7 +221,7 @@ sceneUI=createSceneUI({getState:()=>state,save,renderGame,toast,assetUrl,readIma
 gemUI=createGemUI({getState:()=>state,save,toast,readImage,assetUrl,resumeRewards,onChange:markSettingsChanged,discoveryDialogue:()=>dialogueUI.discoveryCue(),onDiscoveryAudioChange:()=>dialogueUI?.updateAudioUI()});
 dollUI=createDollUI({getState:()=>state,save,renderGame,toast,assetUrl,navigate:showPage,finishPortal:finishDollPortal,resumeRewards});
 dialogueUI=createDialogueUI({getState:()=>state,toast,onChange:markSettingsChanged,onLayout:()=>layoutCharacterScene(document),getDiscoveryOriginal:()=>state.gems.discoveryAudio||state.builtInImages?.discoveryAudio||assetUrl('discovery-audio'),getDiscoveryDraft:()=>gemUI.discoveryAudio(),getDiscoveryFallback:()=>state.builtInImages?.discoveryAudio||assetUrl('discovery-audio')});
-homeUI=createHomeUI();qbankUI=createQbankUI();settingsUI=createSettingsUI({isDirty:()=>settingsDirty});starsUI=createStarsUI({getState:()=>state,save,refresh:renderAdventureStats});
+homeUI=createHomeUI();qbankUI=createQbankUI();settingsUI=createSettingsUI({isDirty:()=>settingsDirty});starsUI=createStarsUI({getState:()=>state,save,refresh:renderAdventureStats});minigamesUI=createMinigamesUI();
 init();
 
 function markEventSettingsChanged(){eventSettingsDirty=true;eventSettingsRevision++;queueMicrotask(()=>qbankUI?.eventStatus());$('#event-settings-status').textContent='尚有未儲存的變更'}
