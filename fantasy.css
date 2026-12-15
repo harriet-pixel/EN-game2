@@ -2367,24 +2367,43 @@ body[data-appearance] #stars-page .stars-primary { min-height:44px; padding:8px 
 #stars-page .stars-stage::before { border:0; border-radius:0; clip-path:none; background:linear-gradient(var(--gold),var(--gold)) left top/18px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) left top/2px 18px no-repeat,linear-gradient(var(--gold),var(--gold)) right top/18px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) right top/2px 18px no-repeat,linear-gradient(var(--gold),var(--gold)) left bottom/18px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) left bottom/2px 18px no-repeat,linear-gradient(var(--gold),var(--gold)) right bottom/18px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) right bottom/2px 18px no-repeat; }
 @media(max-width:700px) { #stars-page h1 { font-size:calc(1.15rem * var(--font-scale,1)); } }
 
-/* ===== Stars page: profile-card layout (ported from 集點系統.html) ===== */
-#stars-page .stars-stage { --stars-av:clamp(96px,19dvh,150px); display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:clamp(8px,1.8dvh,16px); width:min(100%,420px); justify-self:center; align-self:center; max-height:100%; padding:0 22px 26px; overflow-x:hidden; overflow-y:auto; scrollbar-width:thin; border:2px solid var(--line); border-radius:30px; background:var(--stars-panel); box-shadow:0 16px 40px color-mix(in srgb,var(--green) 28%,transparent); }
+/* ===== Stars page: full-area layout ported from 集點系統.html ===== */
+#stars-page .stars-stage { --stars-score-size:clamp(3rem,min(10dvh,16vw),6.5rem); --stars-av:clamp(96px,min(22dvh,56vw),260px); --stars-btn:clamp(96px,min(16dvh,40vw),165px); position:relative; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:clamp(6px,1.6dvh,14px); width:100%; height:100%; min-height:0; padding:clamp(10px,2dvh,24px) 16px; overflow-x:hidden; overflow-y:auto; scrollbar-width:thin; border:2px solid var(--line); border-radius:24px; background:linear-gradient(160deg,color-mix(in srgb,var(--green) 38%,var(--stars-panel)),color-mix(in srgb,var(--gold) 22%,var(--stars-panel))); }
 #stars-page .stars-stage::before, #stars-page .stars-stage::after { display:none; }
-#stars-page .stars-banner { position:relative; flex:none; width:calc(100% + 44px); height:clamp(56px,12dvh,104px); margin:0 -22px; overflow:hidden; background:linear-gradient(135deg,var(--green),var(--gold)); }
-#stars-page .stars-banner::before, #stars-page .stars-banner::after { content:''; position:absolute; border-radius:50%; background:rgba(255,255,255,.26); }
-#stars-page .stars-banner::before { width:90px; height:90px; top:-32px; right:26px; }
-#stars-page .stars-banner::after { width:56px; height:56px; bottom:-20px; left:30px; }
-#stars-page .stars-identity { flex-direction:column; gap:10px; margin-top:calc(var(--stars-av) / -2); position:relative; z-index:1; }
-#stars-page .stars-avatar { width:var(--stars-av); height:var(--stars-av); border:6px solid var(--stars-panel); box-shadow:0 0 0 4px var(--green),0 10px 24px rgba(0,0,0,.35); background:var(--stars-card); }
-#stars-page #stars-player-name { max-width:100%; font-size:calc(1.5rem * var(--font-scale,1)); letter-spacing:.04em; text-align:center; }
-#stars-page .stars-score { display:flex; flex-direction:column; align-items:center; gap:6px; }
+#stars-page .stars-deco { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+#stars-page .stars-deco > i { position:absolute; border-radius:50%; background:var(--gold); opacity:.16; animation:stars-float var(--fd) ease-in-out infinite alternate; }
+#stars-page .stars-deco > i:nth-child(1) { width:180px; height:180px; top:8%; left:5%; --fd:5s; }
+#stars-page .stars-deco > i:nth-child(2) { width:110px; height:110px; top:60%; left:80%; --fd:6.5s; background:var(--green); }
+#stars-page .stars-deco > i:nth-child(3) { width:240px; height:240px; top:68%; left:-4%; --fd:7s; background:var(--green); }
+#stars-page .stars-deco > i:nth-child(4) { width:90px; height:90px; top:18%; left:82%; --fd:4.5s; }
+#stars-page .stars-deco > i:nth-child(5) { width:60px; height:60px; top:44%; left:48%; --fd:5.5s; }
+@keyframes stars-float { from { transform:translateY(0) scale(1); } to { transform:translateY(-18px) scale(1.07); } }
+#stars-page .stars-identity, #stars-page .stars-score, #stars-page .stars-add, #stars-page .stars-stat { position:relative; z-index:1; }
+#stars-page .stars-identity { flex-direction:column; gap:clamp(6px,1.4dvh,12px); }
+#stars-page .stars-avatar { width:var(--stars-av); height:var(--stars-av); border:8px solid var(--green); background:var(--stars-card); box-shadow:0 14px 40px color-mix(in srgb,var(--green) 45%,transparent),0 0 0 6px color-mix(in srgb,var(--green) 18%,transparent); }
+#stars-page #stars-player-name { max-width:100%; font-size:calc(clamp(1.5rem,5dvh,3rem) * var(--font-scale,1)); font-weight:900; letter-spacing:2px; text-align:center; }
+#stars-page .stars-score { display:flex; flex-direction:column; align-items:center; gap:2px; }
+#stars-page .stars-score::after { content:''; position:absolute; inset:-10px -30px; border-radius:24px; background:radial-gradient(ellipse,color-mix(in srgb,var(--gold) 16%,transparent),transparent 70%); z-index:-1; }
 #stars-page .stars-score > span { font-size:calc(.75rem * var(--font-scale,1)); letter-spacing:.3em; }
-#stars-page .stars-score > strong { padding:2px 26px; border:2px dashed color-mix(in srgb,var(--gold) 55%,transparent); border-radius:999px; background:color-mix(in srgb,var(--gold) 9%,transparent); }
-body[data-appearance] #stars-page .stars-add { display:flex; align-items:center; justify-content:center; gap:.4em; width:100%; aspect-ratio:auto; margin-top:4px; padding:10px 0; border:0; border-radius:999px; background:linear-gradient(180deg,color-mix(in srgb,var(--green) 70%,var(--gold)),var(--green)); color:var(--ink); font-size:1rem; box-shadow:0 7px 0 color-mix(in srgb,var(--green) 45%,rgba(0,0,0,1)),0 14px 26px color-mix(in srgb,var(--green) 35%,transparent); transition:transform 100ms,box-shadow 100ms,filter 150ms; }
-#stars-page .stars-add-icon { color:var(--gold); font-size:calc(2.4rem * var(--font-scale,1)); line-height:1; }
-#stars-page .stars-add-text { font-size:calc(1.35rem * var(--font-scale,1)); font-weight:bold; letter-spacing:.06em; }
-#stars-page .stars-add:hover { transform:translateY(-2px); }
-#stars-page .stars-add:active { transform:translateY(6px); box-shadow:0 1px 0 color-mix(in srgb,var(--green) 45%,rgba(0,0,0,1)),0 4px 10px color-mix(in srgb,var(--green) 30%,transparent); }
-#stars-page .stars-stat { margin-top:6px; border-radius:999px; }
-@media(max-height:560px) { #stars-page .stars-stage { --stars-av:72px; padding-bottom:16px; } #stars-page .stars-score > span { display:none; } #stars-page #stars-player-name { font-size:calc(1.1rem * var(--font-scale,1)); } #stars-page .stars-add-icon { font-size:calc(1.8rem * var(--font-scale,1)); } #stars-page .stars-add-text { font-size:calc(1.1rem * var(--font-scale,1)); } }
-@media(prefers-reduced-motion:reduce) { body[data-appearance] #stars-page .stars-add { transition:none; } #stars-page .stars-add:hover, #stars-page .stars-add:active { transform:none; } }
+#stars-page .stars-score > strong { padding:0; border:0; background:none; }
+#stars-page #stars-today { font-size:calc(var(--stars-score-size) * var(--font-scale,1) * var(--stars-digit-fit,1)); font-weight:900; }
+#stars-page .stars-symbol { font-size:calc(var(--stars-score-size) * .69 * var(--font-scale,1)); }
+body[data-appearance] #stars-page .stars-add { position:relative; display:flex; align-items:center; justify-content:center; width:var(--stars-btn); height:var(--stars-btn); aspect-ratio:1; margin-top:clamp(2px,1dvh,8px); padding:0; border:5px solid color-mix(in srgb,var(--green) 30%,transparent); border-radius:50%; background:#fff; color:inherit; font-size:calc(var(--stars-btn) * .5); line-height:1; box-shadow:0 8px 0 #ddd,0 12px 30px color-mix(in srgb,var(--green) 35%,transparent); transition:transform 100ms,box-shadow 100ms; }
+#stars-page .stars-add-icon { line-height:1; pointer-events:none; }
+#stars-page .stars-add::after { content:''; position:absolute; inset:-8px; border-radius:50%; border:4px dashed color-mix(in srgb,var(--green) 70%,transparent); opacity:0; animation:stars-spin 4s linear infinite; pointer-events:none; }
+#stars-page .stars-add:hover::after { opacity:1; }
+#stars-page .stars-add:hover { transform:scale(1.04); box-shadow:0 8px 0 #ddd,0 18px 40px color-mix(in srgb,var(--green) 45%,transparent); }
+#stars-page .stars-add:active { transform:translateY(6px); box-shadow:0 2px 0 #ddd,0 4px 10px color-mix(in srgb,var(--green) 25%,transparent); }
+@keyframes stars-spin { to { transform:rotate(360deg); } }
+#stars-page .stars-stat { margin-top:clamp(2px,1dvh,8px); border-radius:999px; }
+/* tap effects (same as 集點系統.html) */
+#stars-page .stars-fx-ring { width:20px; height:20px; border:5px solid var(--gold); border-radius:50%; animation:stars-ring .6s ease-out both; }
+#stars-page .stars-fx-ring-1 { border-color:var(--green); animation-duration:.6s; }
+#stars-page .stars-fx-ring-2 { border-color:#7ed6f7; animation-duration:.6s; }
+@keyframes stars-ring { from { transform:translate(-50%,-50%) scale(.5); opacity:.9; } to { transform:translate(-50%,-50%) scale(6); opacity:0; } }
+#stars-page .stars-fx-plus { color:#ffcc00; font-size:calc(2.6rem * var(--font-scale,1)); font-weight:900; text-shadow:0 2px 12px rgba(0,0,0,.45); animation:stars-plus 1.2s ease-out both; }
+@keyframes stars-plus { from { transform:translate(-50%,-50%) scale(1.5); opacity:1; } to { transform:translate(-50%,-180px) scale(1); opacity:0; } }
+#stars-page .stars-fx-particle { font-size:var(--stars-fx-size,2rem); line-height:1; animation:stars-particle var(--stars-fx-dur,1.2s) cubic-bezier(.22,1,.36,1) both; }
+@keyframes stars-particle { 0% { opacity:1; transform:translate(-50%,-50%) scale(1.4) rotate(0deg); } 60% { opacity:1; } 100% { opacity:0; transform:translate(calc(-50% + var(--stars-fx-x)),calc(-50% + var(--stars-fx-y))) scale(.2) rotate(var(--stars-fx-rotation)); } }
+@media(max-height:480px) { #stars-page .stars-stage { --stars-score-size:2.6rem; --stars-av:64px; --stars-btn:80px; } #stars-page .stars-score > span { display:none; } #stars-page #stars-player-name { font-size:calc(1.1rem * var(--font-scale,1)); } }
+@media(prefers-reduced-motion:reduce) { #stars-page .stars-deco > i, #stars-page .stars-add::after { animation:none; } body[data-appearance] #stars-page .stars-add { transition:none; } #stars-page .stars-add:hover, #stars-page .stars-add:active { transform:none; } #stars-page .stars-fx-plus { animation-name:stars-plus-reduced; } }
