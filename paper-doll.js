@@ -18,6 +18,7 @@ function drawRewardCards(state,random,kind,level){
  return state.doll.pendingReward={sceneIndex:state.sceneIndex,kind,level,choices,selected:null};
 }
 export function drawPortalCards(state,random=Math.random){return drawRewardCards(state,random,'portal',null)}
+export function drawMinigameCards(state,random=Math.random){return drawRewardCards(state,random,'minigame',null)}
 export function enqueueLevelRewards(state,previousXp){const first=Math.floor(previousXp/100)+2,last=Math.floor(state.xp/100)+1;state.doll.levelRewards??=[];for(let level=first;level<=last;level++)state.doll.levelRewards.push(level);return Math.max(0,last-first+1)}
 export function drawLevelCards(state,random=Math.random){const level=state.doll.levelRewards?.[0];return level?drawRewardCards(state,random,'level',level):null}
 export function finishLevelReward(state){const pending=state.doll.pendingReward;if(!pending||pending.kind!=='level'||pending.selected===null)return false;if(state.doll.levelRewards?.[0]===pending.level)state.doll.levelRewards.shift();state.doll.pendingReward=null;return true}

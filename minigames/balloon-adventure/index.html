@@ -137,6 +137,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #settings .preview{width:64px;height:64px;border-radius:50%;border:4px solid #ccc;background:#fff center/cover}
 #settings .small{border:1px solid #DDD;border-radius:10px;background:#FAF7FF;padding:6px 10px;font:inherit;font-size:14px}
 #settings input[type=color]{width:48px;height:36px;border:0;background:none;padding:0}
+#settings .check{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-weight:600}
+#settings .check input{width:20px;height:20px}
 #settings .hint{font-size:13px;color:#7A6A92;margin:4px 0 0}
 #settings-errors{color:#C0285A;font-weight:600;margin:10px 0 0;padding-left:18px}
 #settings-errors:empty{display:none}
@@ -157,6 +159,9 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .landed-panel{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;margin-bottom:5vh;opacity:0;animation:fadein .6s 2.9s forwards}
 .landed-panel h2{margin:0;padding:10px 26px;border-radius:24px;background:#ffffffe6;font-size:clamp(28px,6vh,52px);text-align:center}
 .landed-panel .btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.landed-panel .gacha-note{margin:0;padding:6px 18px;border-radius:14px;background:#ffffffcc;font-size:clamp(15px,2.4vh,20px);font-weight:600}
+.landed-panel .gacha-note:empty{display:none}
+#gacha-row[hidden]{display:none}
 @keyframes fadein{to{opacity:1}}
 
 /* lesson panel */
@@ -265,6 +270,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}
    <div id="lander"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#hotair-art"/></svg><div class="riders-small" id="lander-riders"></div></div>
    <div class="landed-panel">
     <h2 id="landed-text"></h2><div class="summary" id="summary"></div>
+    <div class="btns" id="gacha-row" hidden><button type="button" class="big" id="draw-card">抽一張配件卡 🎁</button><button type="button" class="big alt" id="skip-card">這次不抽</button></div>
+    <p class="gacha-note" id="gacha-note" role="status"></p>
     <div class="btns"><button type="button" class="big" id="again">再來一趟 🎈</button><button type="button" class="big alt" id="back-settings">回到設定</button></div>
    </div>
   </section>
@@ -297,6 +304,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   </div>
   <label for="set-stars">玩家 B 每回答一題獲得的星星（0～10）</label>
   <input type="number" id="set-stars" min="0" max="10" step="1" inputmode="numeric">
+  <label class="check"><input type="checkbox" id="set-gacha"> 降落後可以抽配件卡（在網站的更衣室收藏）</label>
   <p class="hint">玩家 B 預設使用網站的角色與名稱，星星與寶石會存進網站。玩家 B 每回答一題有 10% 機會掉落寶石。設定會存在這台電腦的瀏覽器。</p>
   <input type="file" id="set-avatar-file" accept="image/*" hidden>
   <ul id="settings-errors" role="alert"></ul>
@@ -333,7 +341,7 @@ const CHEERS=['Great!','Awesome!','Good job!','Nice!'];
 const PLACES=[{id:'beach',name:'海邊'},{id:'forest',name:'森林'},{id:'snow',name:'雪山'},{id:'desert',name:'沙漠'},{id:'island',name:'小島'},{id:'meadow',name:'草原'},{id:'candy',name:'糖果王國'},{id:'park',name:'遊樂園'},{id:'castle',name:'城堡'},{id:'garden',name:'花園'},{id:'farm',name:'農場'},{id:'moon',name:'月亮'}];
 const GEM_CHANCE=.1;
 const SETTINGS_KEY='balloon-adventure-settings',JOURNEY_KEY='balloon-adventure-journey',MUTE_KEY='balloon-adventure-muted',LESSON_OPEN_KEY='balloon-adventure-lesson-open';
-const DEFAULTS={count:12,stars:1,a:{name:'Ms.Coco',color:'#9B5DE5',avatar:null},b:{name:'',color:'#FF5FA2',avatar:null}};
+const DEFAULTS={count:12,stars:1,gacha:true,a:{name:'Ms.Coco',color:'#9B5DE5',avatar:null},b:{name:'',color:'#FF5FA2',avatar:null}};
 
 // ---------- storage helpers ----------
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}},del(k){try{localStorage.removeItem(k)}catch{}}};
@@ -353,9 +361,9 @@ let undoStack=[];
 let locked=false;
 let muted=store.get(MUTE_KEY)==='1';
 
-function loadSettings(){let s=clone(DEFAULTS);try{const raw=JSON.parse(store.get(SETTINGS_KEY)||'null');if(raw&&typeof raw==='object'){if(Number.isInteger(raw.count)&&raw.count>=2&&raw.count<=24)s.count=raw.count;if(Number.isInteger(raw.stars)&&raw.stars>=0&&raw.stars<=10)s.stars=raw.stars;for(const k of ['a','b']){const p=raw[k]||{};if(typeof p.name==='string')s[k].name=p.name.slice(0,12);if(isHex(p.color))s[k].color=p.color;if(typeof p.avatar==='string'&&p.avatar.startsWith('data:image/'))s[k].avatar=p.avatar}}}catch{}return s}
+function loadSettings(){let s=clone(DEFAULTS);try{const raw=JSON.parse(store.get(SETTINGS_KEY)||'null');if(raw&&typeof raw==='object'){if(Number.isInteger(raw.count)&&raw.count>=2&&raw.count<=24)s.count=raw.count;if(Number.isInteger(raw.stars)&&raw.stars>=0&&raw.stars<=10)s.stars=raw.stars;if(typeof raw.gacha==='boolean')s.gacha=raw.gacha;for(const k of ['a','b']){const p=raw[k]||{};if(typeof p.name==='string')s[k].name=p.name.slice(0,12);if(isHex(p.color))s[k].color=p.color;if(typeof p.avatar==='string'&&p.avatar.startsWith('data:image/'))s[k].avatar=p.avatar}}}catch{}return s}
 function saveSettings(){if(store.set(SETTINGS_KEY,JSON.stringify(settings)))return 'ok';const lite=clone(settings);lite.a.avatar=null;lite.b.avatar=null;if(store.set(SETTINGS_KEY,JSON.stringify(lite)))return 'no-avatar';return 'fail'}
-const playerName=k=>k==='b'?(settings.b.name||site.name||'我'):(settings.a.name||'Ms.Coco');
+const playerName=k=>k==='b'?(settings.b.name||site.name||'小旅人'):(settings.a.name||'Ms.Coco');
 const playerAvatar=k=>settings[k].avatar||(k==='b'?(site.avatar||KID):COCO);
 const ownerOf=n=>journey.by?.[n]||(journey.mode==='solo'?'b':((n%2===1)!==!!journey.swapped)?'a':'b');
 const tally=k=>Object.values(journey?.by||{}).filter(v=>v===k).length;
@@ -381,9 +389,9 @@ const sfx={
 // ---------- journey ----------
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let lastMode='duo';
-function newJourney(mode){const n=settings.count;lastMode=mode||lastMode;journey={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),mode:lastMode,count:n,letters:shuffle(LETTERS.slice(0,n)),popped:Array(n).fill(false),used:Array(n+1).fill(false),by:{},selected:null,swapped:journey?.swapped||false,phase:'play',place:null,lastOwner:null};undoStack=[];persist()}
+function newJourney(mode){const n=settings.count;lastMode=mode||lastMode;journey={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),mode:lastMode,count:n,letters:shuffle(LETTERS.slice(0,n)),popped:Array(n).fill(false),used:Array(n+1).fill(false),by:{},selected:null,swapped:journey?.swapped||false,phase:'play',place:null,lastOwner:null,card:'none'};undoStack=[];persist()}
 function persist(){if(!journey)return;store.set(JOURNEY_KEY,JSON.stringify({journey,undoStack:undoStack.slice(-30)}))}
-function restoreJourney(){try{const raw=JSON.parse(store.get(JOURNEY_KEY)||'null');const j=raw?.journey;if(!j||!Number.isInteger(j.count)||j.count<2||j.count>24||!Array.isArray(j.letters)||j.letters.length!==j.count||!Array.isArray(j.popped)||j.popped.length!==j.count||!Array.isArray(j.used)||j.used.length!==j.count+1)return false;if(!['play','landed'].includes(j.phase))return false;j.by=j.by&&typeof j.by==='object'?j.by:{};j.mode=j.mode==='solo'?'solo':'duo';j.id=typeof j.id==='string'?j.id:Date.now().toString(36);lastMode=j.mode;journey=j;undoStack=Array.isArray(raw.undoStack)?raw.undoStack:[];return true}catch{return false}}
+function restoreJourney(){try{const raw=JSON.parse(store.get(JOURNEY_KEY)||'null');const j=raw?.journey;if(!j||!Number.isInteger(j.count)||j.count<2||j.count>24||!Array.isArray(j.letters)||j.letters.length!==j.count||!Array.isArray(j.popped)||j.popped.length!==j.count||!Array.isArray(j.used)||j.used.length!==j.count+1)return false;if(!['play','landed'].includes(j.phase))return false;j.by=j.by&&typeof j.by==='object'?j.by:{};j.mode=j.mode==='solo'?'solo':'duo';j.id=typeof j.id==='string'?j.id:Date.now().toString(36);j.card=['none','sent','skipped'].includes(j.card)?j.card:'none';lastMode=j.mode;journey=j;undoStack=Array.isArray(raw.undoStack)?raw.undoStack:[];return true}catch{return false}}
 const poppedCount=()=>journey.popped.filter(Boolean).length;
 function currentOwner(){if(journey.mode==='solo')return 'b';if(journey.selected)return ownerOf(journey.selected);if(journey.lastOwner)return journey.lastOwner==='a'?'b':'a';return 'a'}
 
@@ -435,8 +443,10 @@ function popBalloon(i){if(locked||journey.phase!=='play'||journey.popped[i])retu
  persist();setLocked(true);sfx.pop();el.classList.add('popping');burst(r.left+r.width/2,r.top+r.height/2,COLORS[i%COLORS.length]);
  setTimeout(()=>{el.classList.remove('popping');el.classList.add('popped');drawStrings();renderNumbers();renderProgress();renderRiders();cheer()},280);
  setTimeout(()=>{if(finished)land();else setLocked(false)},finished?1300:900)}
+function renderGacha(){const row=$('#gacha-row'),note=$('#gacha-note');const on=settings.gacha&&journey?.phase==='landed';row.hidden=!on||journey.card!=='none';
+ note.textContent=!on?'':journey.card==='sent'?(siteApi()?'卡牌已送到網站，選一張翻開吧！':'卡牌已排隊，回到苔光之境網站就能翻牌。'):journey.card==='skipped'?'這次沒有抽卡。':''}
 function showGem(g){document.querySelector('#gem-pop')?.remove();const box=document.createElement('div');box.id='gem-pop';if(g.image){const img=new Image();img.src=g.image;img.alt='';box.append(img)}else box.append(Object.assign(document.createElement('span'),{textContent:'💎',style:'font-size:48px'}));const t=document.createElement('div');t.textContent='寶石掉落！';const sm=document.createElement('small');sm.textContent=g.name?(g.name+(g.isNew?'・新發現！':'')):'回到網站的寶石圖鑑就能看到';t.append(sm);box.append(t);$('#game').append(box);sfx.gem();box.addEventListener('animationend',()=>box.remove())}
-function land(){const place=PLACES.find(p=>p.id===journey.place)||PLACES[0];$('#scene').innerHTML=sceneSvg(place.id);$('#landed-text').textContent=`哇！我們降落在${place.name}了！`;$('#lander-riders').replaceChildren(...riderKeys().map(k=>{const r=riderEl(k,false);r.querySelector('.name').remove();return r}));$('#summary').replaceChildren(...riderKeys().map(k=>{const w=document.createElement('div');w.className='who';const av=document.createElement('div');av.className='avatar';av.style.setProperty('--pc',`var(--${k})`);av.style.borderColor=`var(--${k})`;av.style.backgroundImage=`url("${playerAvatar(k)}")`;w.append(av,document.createTextNode(`${playerName(k)}  答了 ${tally(k)} 題`+(k==='b'&&settings.stars>0?`・⭐ ${tally(k)*settings.stars}`:'')));return w}));
+function land(){const place=PLACES.find(p=>p.id===journey.place)||PLACES[0];$('#scene').innerHTML=sceneSvg(place.id);$('#landed-text').textContent=`哇！我們降落在${place.name}了！`;renderGacha();$('#lander-riders').replaceChildren(...riderKeys().map(k=>{const r=riderEl(k,false);r.querySelector('.name').remove();return r}));$('#summary').replaceChildren(...riderKeys().map(k=>{const w=document.createElement('div');w.className='who';const av=document.createElement('div');av.className='avatar';av.style.setProperty('--pc',`var(--${k})`);av.style.borderColor=`var(--${k})`;av.style.backgroundImage=`url("${playerAvatar(k)}")`;w.append(av,document.createTextNode(`${playerName(k)}  答了 ${tally(k)} 題`+(k==='b'&&settings.stars>0?`・⭐ ${tally(k)*settings.stars}`:'')));return w}));
  const lander=$('#lander'),panel=$('.landed-panel');[lander,panel].forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''});
  show('landed');sfx.land();setTimeout(()=>setLocked(false),3000)}
 function undo(){if(locked||!undoStack.length)return;journey=undoStack.pop();persist();show('play');renderPlay();requestAnimationFrame(layout);toast('已回到上一步')}
@@ -463,7 +473,7 @@ function sceneSvg(id){const sky={beach:['#8FD8FF','#FFF1C9'],forest:['#A9E3FF','
 // ---------- settings ----------
 let draft=null,uploadTarget=null;
 function mountSettings(where){const slot=where==='start'?$('#settings-slot'):$('#settings-overlay');if(!$('#settings'))slot.append($('#settings-template').content.cloneNode(true));else if($('#settings').parentElement!==slot)slot.append($('#settings'));fillSettings()}
-function fillSettings(){draft=clone(settings);$('#set-count').value=draft.count;$('#set-stars').value=draft.stars;for(const k of ['a','b']){$(`#set-${k}-name`).value=draft[k].name||(k==='b'?site.name:'');$(`#set-${k}-color`).value=draft[k].color;previewAvatar(k)}$('#settings-errors').replaceChildren();$('#settings-note').textContent=''}
+function fillSettings(){draft=clone(settings);$('#set-count').value=draft.count;$('#set-stars').value=draft.stars;$('#set-gacha').checked=draft.gacha;for(const k of ['a','b']){$(`#set-${k}-name`).value=draft[k].name||(k==='b'?(site.name||'小旅人'):'Ms.Coco');$(`#set-${k}-color`).value=draft[k].color;previewAvatar(k)}$('#settings-errors').replaceChildren();$('#settings-note').textContent=''}
 function previewAvatar(k){const p=$(`#set-${k}-preview`);p.style.backgroundImage=`url("${draft[k].avatar||(k==='b'?(site.avatar||KID):COCO)}")`;p.style.borderColor=$(`#set-${k}-color`).value}
 function setSettingsOpen(open){const t=$('#settings-toggle');t.setAttribute('aria-expanded',open);t.textContent=open?'老師設定 ▾':'老師設定 ▸';if(open){mountSettings('start')}else $('#settings-slot').replaceChildren()}
 function openOverlay(){if(locked)return;$('#settings-overlay').hidden=false;mountSettings('overlay')}
@@ -472,7 +482,7 @@ function validate(){const errs=[],raw=$('#set-count').value.trim(),count=Number(
  if(names.a&&names.a===names.b)errs.push('兩位玩家的名稱不能一樣');const ca=$('#set-a-color').value.toLowerCase(),cb=$('#set-b-color').value.toLowerCase();if(isHex(ca)&&isHex(cb)&&colorDistance(ca,cb)<60)errs.push('兩位玩家的代表色太接近了，請選差別大一點的顏色');return {errs,count,names,stars}}
 function colorDistance(x,y){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const a=p(x),b=p(y);return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])}
 function applySettings(e){e.preventDefault();const {errs,count,names,stars}=validate();const list=$('#settings-errors');list.replaceChildren(...errs.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));$('#settings-note').textContent='';if(errs.length)return;
- const countChanged=count!==settings.count;settings={count,stars,a:{name:names.a,color:$('#set-a-color').value,avatar:draft.a.avatar},b:{name:names.b===site.name&&!settings.b.name?'':names.b,color:$('#set-b-color').value,avatar:draft.b.avatar}};
+ const countChanged=count!==settings.count;settings={count,stars,gacha:$('#set-gacha').checked,a:{name:names.a,color:$('#set-a-color').value,avatar:draft.a.avatar},b:{name:names.b===site.name&&!settings.b.name?'':names.b,color:$('#set-b-color').value,avatar:draft.b.avatar}};
  const res=saveSettings();applyColors();
  let note='已套用！';if(res==='no-avatar')note='已套用！頭像圖片太大存不下，這次可以用，下次開啟會改回預設頭像。';else if(res==='fail')note='已套用到這次遊戲，但瀏覽器無法儲存設定。';
  if(journey&&journey.phase!=='start'&&countChanged)note+=' 數字總數會在下一趟旅程生效。';
@@ -512,6 +522,8 @@ function setLessonOpen(open){$('#lesson').hidden=!open;$('#lesson-toggle').setAt
 $('#go').onclick=()=>{audio();startJourney('duo')};
 $('#go-solo').onclick=()=>{audio();startJourney('solo')};
 function ask(text){return new Promise(res=>{$('#confirm-text').textContent=text;$('#confirm').hidden=false;const done=v=>{$('#confirm').hidden=true;$('#confirm-yes').onclick=$('#confirm-no').onclick=null;res(v)};$('#confirm-yes').onclick=()=>done(true);$('#confirm-no').onclick=()=>done(false)})}
+$('#draw-card').onclick=async()=>{if(journey?.card!=='none')return;journey.card='sent';persist();renderGacha();sfx.cheer();await sendReward({id:'balloon-card:'+journey.id,source:'氣球大冒險',stars:0,gem:false,gacha:true});renderGacha()};
+$('#skip-card').onclick=()=>{if(journey?.card!=='none')return;journey.card='skipped';persist();renderGacha()};
 $('#restart').onclick=async()=>{if(locked||!journey)return;if(await ask('要重新開始嗎？這趟旅程會回到開始畫面。'))goStart(false)};
 $('#again').onclick=()=>{startJourney()};
 $('#back-settings').onclick=()=>goStart(true);

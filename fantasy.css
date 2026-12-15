@@ -1280,7 +1280,7 @@ body[data-appearance="cotton-candy"] .gem-summary { background:linear-gradient(1
 body[data-appearance="cotton-candy"] .gem-summary span { color:#8A5A80; }
 body[data-appearance="cotton-candy"] .gem-summary strong { color:#4A2B45; }
 body[data-appearance="cotton-candy"] #stars-page { --stars-panel:#FFF7FC; --stars-card:#FFFFFF; --stars-accent:#D93A8F; --stars-muted:#8A5A80; }
-body[data-appearance="cotton-candy"] #stars-page .stars-stage { background:linear-gradient(160deg,#FFD9EE,#FFF1BF); }
+body[data-appearance="cotton-candy"] #stars-page { --stars-flat:#FFF2F9; }
 .wardrobe-desktop { display: none; }
 @media (min-width: 0px) {
  body[data-appearance] #wardrobe-view {
@@ -2404,7 +2404,7 @@ body[data-appearance] #stars-page .stars-primary { min-height:44px; padding:8px 
 @media(max-width:700px) { #stars-page h1 { font-size:calc(1.15rem * var(--font-scale,1)); } }
 
 /* ===== Stars page: full-area layout ported from 集點系統.html ===== */
-#stars-page .stars-stage { --stars-score-size:clamp(3rem,min(10dvh,16vw),6.5rem); --stars-av:clamp(96px,min(22dvh,56vw),260px); --stars-btn:clamp(96px,min(16dvh,40vw),165px); position:relative; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:clamp(6px,1.6dvh,14px); width:100%; height:100%; min-height:0; padding:clamp(10px,2dvh,24px) 16px; overflow-x:hidden; overflow-y:auto; scrollbar-width:thin; border:2px solid var(--line); border-radius:24px; background:linear-gradient(160deg,color-mix(in srgb,var(--green) 38%,var(--stars-panel)),color-mix(in srgb,var(--gold) 22%,var(--stars-panel))); }
+#stars-page .stars-stage { --stars-score-size:clamp(3rem,min(10dvh,16vw),6.5rem); --stars-av:clamp(110px,min(26dvh,56vw),300px); --stars-btn:clamp(96px,min(16dvh,40vw),165px); position:relative; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:clamp(6px,1.6dvh,14px); width:100%; height:100%; min-height:0; padding:clamp(10px,2dvh,24px) 16px; overflow-x:hidden; overflow-y:auto; scrollbar-width:thin; border:2px solid var(--line); border-radius:24px; background:var(--stars-flat,#F3F0FA); }
 #stars-page .stars-stage::before, #stars-page .stars-stage::after { display:none; }
 #stars-page .stars-deco { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
 #stars-page .stars-deco > i { position:absolute; border-radius:50%; background:var(--gold); opacity:.16; animation:stars-float var(--fd) ease-in-out infinite alternate; }
@@ -2441,7 +2441,7 @@ body[data-appearance] #stars-page .stars-add { position:relative; display:flex; 
 @keyframes stars-plus { from { transform:translate(-50%,-50%) scale(1.5); opacity:1; } to { transform:translate(-50%,-180px) scale(1); opacity:0; } }
 #stars-page .stars-fx-particle { font-size:var(--stars-fx-size,2rem); line-height:1; animation:stars-particle var(--stars-fx-dur,1.2s) cubic-bezier(.22,1,.36,1) both; }
 @keyframes stars-particle { 0% { opacity:1; transform:translate(-50%,-50%) scale(1.4) rotate(0deg); } 60% { opacity:1; } 100% { opacity:0; transform:translate(calc(-50% + var(--stars-fx-x)),calc(-50% + var(--stars-fx-y))) scale(.2) rotate(var(--stars-fx-rotation)); } }
-@media(max-height:480px) { #stars-page .stars-stage { --stars-score-size:2.6rem; --stars-av:64px; --stars-btn:80px; } #stars-page .stars-score > span { display:none; } #stars-page #stars-player-name { font-size:calc(1.1rem * var(--font-scale,1)); } }
+@media(max-height:480px) { #stars-page .stars-stage { --stars-score-size:2.6rem; --stars-av:86px; --stars-btn:80px; } #stars-page .stars-score > span { display:none; } #stars-page #stars-player-name { font-size:calc(1.1rem * var(--font-scale,1)); } }
 @media(prefers-reduced-motion:reduce) { #stars-page .stars-deco > i, #stars-page .stars-add::after { animation:none; } body[data-appearance] #stars-page .stars-add { transition:none; } #stars-page .stars-add:hover, #stars-page .stars-add:active { transform:none; } #stars-page .stars-fx-plus { animation-name:stars-plus-reduced; } }
 
 /* ===== Mini games page ===== */
@@ -2481,3 +2481,40 @@ body[data-appearance] #minigames .minigames-card { display:flex; flex-direction:
 #minigames .minigames-backup { display:flex; gap:10px; flex-wrap:wrap; }
 #minigames .minigames-backup-status { min-height:1.4em; margin:0 0 12px; color:var(--muted); font-size:calc(.85rem * var(--font-scale,1)); }
 #minigames .minigames-backup-status:empty { margin:0; min-height:0; }
+
+/* ===== Stars page: flat light stage with black text (all themes) ===== */
+#stars-page { --stars-flat:#F4F1FA; --stars-text:#1E1A2B; --stars-sub:#5B5170; }
+#stars-page .stars-stage { color:var(--stars-text); border-color:#00000018; box-shadow:0 10px 30px #00000014; }
+body[data-appearance="ice-lake"] #stars-page { --stars-flat:#EFF4FF; }
+body[data-appearance="rose-quartz"] #stars-page { --stars-flat:#FBF0F7; }
+#stars-page .stars-deco > i { opacity:.1; }
+#stars-page .stars-stage #stars-player-name { color:var(--stars-text); }
+#stars-page .stars-stage .stars-score > span { color:var(--stars-sub); }
+#stars-page .stars-stage .stars-score > strong, #stars-page .stars-stage #stars-today, #stars-page .stars-stage .stars-symbol { color:var(--stars-text); }
+#stars-page .stars-stage .stars-score::after { background:radial-gradient(ellipse,#00000010,transparent 70%); }
+#stars-page .stars-stage .stars-stat { background:#ffffffcc; border-color:#00000014; }
+#stars-page .stars-stage .stars-stat small { color:var(--stars-sub); }
+#stars-page .stars-stage .stars-stat strong { color:var(--stars-text); }
+#stars-page .stars-avatar { border-color:#ffffff; box-shadow:0 0 0 5px color-mix(in srgb,var(--green) 70%,#fff), 0 12px 30px #00000026; }
+#stars-page .stars-fx-plus { color:#E8A400; -webkit-text-stroke:2px #fff; paint-order:stroke fill; text-shadow:none; }
+@media(max-height:780px) { #stars-page .stars-stage { --stars-av:clamp(110px,min(23dvh,56vw),300px); --stars-btn:clamp(84px,min(14dvh,40vw),150px); gap:clamp(4px,1dvh,10px); padding-top:10px; padding-bottom:12px; } #stars-page .stars-score > span { display:none; } }
+@media(max-height:480px) { #stars-page .stars-stage { --stars-av:84px; --stars-btn:76px; --stars-score-size:2.4rem; gap:4px; padding:8px 12px; } #stars-page #stars-player-name { font-size:calc(1rem * var(--font-scale,1)); } }
+
+/* ===== Settings: manual progress + wardrobe unlock ===== */
+#settings-page .progress-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:12px 0; }
+#settings-page .progress-grid label { display:block; }
+#settings-page .progress-grid input { width:100%; }
+#settings-page .progress-actions { display:flex; gap:10px; flex-wrap:wrap; }
+#settings-page .progress-error { color:var(--ui-danger); font-weight:600; }
+#settings-page .progress-error:empty { display:none; }
+#settings-wardrobe-unlock .wardrobe-unlock-summary { font-weight:600; }
+#settings-wardrobe-unlock .wardrobe-unlock-actions { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0; }
+#settings-wardrobe-unlock .wardrobe-unlock-group { border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:0 0 16px; }
+#settings-wardrobe-unlock .wardrobe-unlock-group legend { font-weight:700; padding:0 6px; }
+#settings-wardrobe-unlock .wardrobe-unlock-items { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+#settings-wardrobe-unlock .wardrobe-unlock-item { display:flex; align-items:center; gap:8px; min-width:0; padding:6px 8px; border:1px solid var(--line); border-radius:10px; cursor:pointer; }
+#settings-wardrobe-unlock .wardrobe-unlock-item:hover { border-color:var(--gold); }
+#settings-wardrobe-unlock .wardrobe-unlock-item img { width:34px; height:34px; object-fit:contain; flex-shrink:0; background:#ffffff14; border-radius:6px; }
+#settings-wardrobe-unlock .wardrobe-unlock-item > span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:calc(13px * var(--font-scale,1)); }
+#settings-wardrobe-unlock .wardrobe-unlock-item small { flex-shrink:0; opacity:.7; white-space:nowrap; font-size:calc(11px * var(--font-scale,1)); }
+#settings-wardrobe-unlock .wardrobe-unlock-item:has(input:checked) { border-color:var(--green); background:color-mix(in srgb,var(--green) 12%,transparent); }
