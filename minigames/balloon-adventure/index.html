@@ -266,7 +266,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
    <div id="lander"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#hotair-art"/></svg><div class="riders-small" id="lander-riders"></div></div>
    <div class="landed-panel">
     <h2 id="landed-text"></h2><div class="summary" id="summary"></div>
-    <div class="btns" id="gacha-row" hidden><button type="button" class="big" id="draw-card">抽一張配件卡 🎁</button><button type="button" class="big alt" id="skip-card">這次不抽</button></div>
+    <div class="btns" id="gacha-row" hidden><button type="button" class="big" id="draw-card">抽卡 🎁</button></div>
     <p class="gacha-note" id="gacha-note" role="status"></p>
     <div class="btns"><button type="button" class="big" id="again">再來一趟 🎈</button><button type="button" class="big alt" id="back-settings">回到設定</button></div>
    </div>
@@ -315,7 +315,6 @@ button{font-family:inherit;color:inherit;cursor:pointer}
    <path d="M100 8C48 8 18 48 18 92c0 44 40 72 62 96h40c22-24 62-52 62-96 0-44-30-84-82-84z" fill="#FF6FAE"/>
    <path d="M100 8c-20 0-34 40-34 84 0 44 14 72 22 96h24c8-24 22-52 22-96 0-44-14-84-34-84z" fill="#FFD84D"/>
    <path d="M100 8c-6 0-10 40-10 84 0 44 4 72 6 96h8c2-24 6-52 6-96 0-44-4-84-10-84z" fill="#7FD4FF"/>
-   <path d="M30 70h140" stroke="#fff" stroke-width="5" opacity=".5"/>
    <path d="M80 188l-6 22M120 188l6 22" stroke="#8B5A2B" stroke-width="4"/>
    <rect x="62" y="206" width="76" height="30" rx="8" fill="#C98A4B"/>
    <rect x="62" y="206" width="76" height="8" rx="4" fill="#8B5A2B"/>
@@ -440,7 +439,7 @@ function popBalloon(i){if(locked||journey.phase!=='play'||journey.popped[i])retu
  setTimeout(()=>{el.classList.remove('popping');el.classList.add('popped');drawStrings();renderNumbers();renderProgress();renderRiders();cheer()},280);
  setTimeout(()=>{if(finished)land();else setLocked(false)},finished?1300:900)}
 function renderGacha(){const row=$('#gacha-row'),note=$('#gacha-note');const on=settings.gacha&&journey?.phase==='landed';row.hidden=!on||journey.card!=='none';
- note.textContent=!on?'':journey.card==='sent'?(siteApi()?'卡牌已送到網站，選一張翻開吧！':'卡牌已排隊，回到苔光之境網站就能翻牌。'):journey.card==='skipped'?'這次沒有抽卡。':''}
+ note.textContent=!on?'':journey.card==='sent'?(siteApi()?'卡牌已送到網站，選一張翻開吧！':'卡牌已排隊，回到苔光之境網站就能翻牌。'):''}
 function land(){const place=PLACES.find(p=>p.id===journey.place)||PLACES[0];$('#scene').innerHTML=sceneSvg(place.id);$('#landed-text').textContent=`哇！我們降落在${place.name}了！`;renderGacha();$('#lander-riders').replaceChildren(...riderKeys().map(k=>{const r=riderEl(k,false);r.querySelector('.name').remove();return r}));$('#summary').replaceChildren(...riderKeys().map(k=>{const w=document.createElement('div');w.className='who';const av=document.createElement('div');av.className='avatar';av.style.setProperty('--pc',`var(--${k})`);av.style.borderColor=`var(--${k})`;av.style.backgroundImage=`url("${playerAvatar(k)}")`;w.append(av,document.createTextNode(`${playerName(k)}  答了 ${tally(k)} 題`+(k==='b'&&settings.stars>0?`・⭐ ${tally(k)*settings.stars}`:'')));return w}));
  const lander=$('#lander'),panel=$('.landed-panel');[lander,panel].forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''});
  show('landed');sfx.land();setTimeout(()=>setLocked(false),3000)}
@@ -518,7 +517,6 @@ $('#go').onclick=()=>{audio();startJourney('duo')};
 $('#go-solo').onclick=()=>{audio();startJourney('solo')};
 function ask(text){return new Promise(res=>{$('#confirm-text').textContent=text;$('#confirm').hidden=false;const done=v=>{$('#confirm').hidden=true;$('#confirm-yes').onclick=$('#confirm-no').onclick=null;res(v)};$('#confirm-yes').onclick=()=>done(true);$('#confirm-no').onclick=()=>done(false)})}
 $('#draw-card').onclick=async()=>{if(journey?.card!=='none')return;journey.card='sent';persist();renderGacha();sfx.cheer();await sendReward({id:'balloon-card:'+journey.id,source:'氣球大冒險',stars:0,gem:false,gacha:true});renderGacha()};
-$('#skip-card').onclick=()=>{if(journey?.card!=='none')return;journey.card='skipped';persist();renderGacha()};
 $('#restart').onclick=async()=>{if(locked||!journey)return;if(await ask('要重新開始嗎？這趟旅程會回到開始畫面。'))goStart(false)};
 $('#again').onclick=()=>{startJourney()};
 $('#back-settings').onclick=()=>goStart(true);

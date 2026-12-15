@@ -2446,10 +2446,12 @@ body[data-appearance] #stars-page .stars-add { position:relative; display:flex; 
 
 /* ===== Mini games page ===== */
 #minigames { max-width:1400px; margin-inline:auto; min-width:0; }
-#minigames .minigames-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; }
+#minigames .minigames-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
 #minigames .minigames-empty { grid-column:1/-1; padding:40px 20px; text-align:center; color:var(--muted); border:1px dashed var(--line); border-radius:14px; }
 body[data-appearance] #minigames .minigames-card { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-height:150px; padding:20px; text-align:left; white-space:normal; border:1px solid var(--line); border-radius:14px; background:var(--ui-card); color:var(--ink); box-shadow:none; cursor:pointer; transition:transform 120ms,border-color 150ms; }
 #minigames .minigames-card:hover, #minigames .minigames-card:focus-visible { transform:translateY(-3px); border-color:var(--gold); }
+#minigames .minigames-shot { width:100%; aspect-ratio:16/10; display:grid; place-items:center; overflow:hidden; border:1px solid var(--line); border-radius:10px; background:color-mix(in srgb,var(--ink) 6%,transparent); }
+#minigames .minigames-shot img { width:100%; height:100%; object-fit:cover; display:block; }
 #minigames .minigames-icon { font-size:calc(2.4rem * var(--font-scale,1)); line-height:1; }
 #minigames .minigames-card strong { font-size:calc(1.05rem * var(--font-scale,1)); }
 #minigames .minigames-card small { color:var(--muted); font-size:calc(.8rem * var(--font-scale,1)); line-height:1.6; }
@@ -2518,3 +2520,32 @@ body[data-appearance="rose-quartz"] #stars-page { --stars-flat:#FBF0F7; }
 #settings-wardrobe-unlock .wardrobe-unlock-item > span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:calc(13px * var(--font-scale,1)); }
 #settings-wardrobe-unlock .wardrobe-unlock-item small { flex-shrink:0; opacity:.7; white-space:nowrap; font-size:calc(11px * var(--font-scale,1)); }
 #settings-wardrobe-unlock .wardrobe-unlock-item:has(input:checked) { border-color:var(--green); background:color-mix(in srgb,var(--green) 12%,transparent); }
+
+/* ===== Cotton Candy: light reward windows, flat cue and scene title ===== */
+body[data-appearance="cotton-candy"] #gem-detail[data-rarity="common"] { border:2px solid #FFC9E6; background:linear-gradient(155deg,#FFFFFF,#FFF2F9); box-shadow:0 15px 45px #FF6BB533; }
+body[data-appearance="cotton-candy"] #gem-detail[data-rarity="rare"] { border:3px double #C9A2F5; background:radial-gradient(at 50% 20%,#FFFFFF,#F6EEFF 75%); box-shadow:0 15px 45px #A855F733; }
+body[data-appearance="cotton-candy"] #gem-detail[data-rarity="legendary"] { border:4px double #E8B33C; outline:none; background:radial-gradient(at 50% 20%,#FFF8E1,#FFFFFF 70%); box-shadow:0 15px 45px #E8B33C40; }
+body[data-appearance="cotton-candy"] #gem-detail :is(h2,#gem-detail-name) { color:#4A2B45; text-shadow:none; }
+body[data-appearance="cotton-candy"] #gem-detail.home-gem-found #gem-discovery-title { color:#C22D7E; text-shadow:none; }
+body[data-appearance="cotton-candy"] #gem-detail :is(#gem-detail-rarity,#gem-detail-quantity,#gem-detail-label) { color:#8A5A80; }
+body[data-appearance="cotton-candy"] #gem-detail .home-gem-corners span { color:#E8B33C; }
+body[data-appearance="cotton-candy"] #gem-detail-image { filter:drop-shadow(0 6px 14px #FF6BB540); }
+body[data-appearance="cotton-candy"] #portal-reward { background:#FFF7FC !important; }
+body[data-appearance="cotton-candy"] #portal-reward :is(h2,#reward-title) { color:#4A2B45; text-shadow:none; }
+body[data-appearance="cotton-candy"] #portal-reward :is(#reward-instruction,#reward-result,.portal-card small,.reward-category) { color:#8A5A80; }
+body[data-appearance="cotton-candy"] #portal-reward .home-reward-name { color:#4A2B45; }
+body[data-appearance="cotton-candy"] #gem-discovery .mystery-words { color:#4A2B45; text-shadow:none; }
+body[data-appearance="cotton-candy"] #gem-discovery.gem-discovery-overlay { background:#FFF0F8E6; }
+body[data-appearance="cotton-candy"] :is(.scene-title,.scene-title h2,#adventure .scene-title h2) { text-shadow:none; }
+body[data-appearance="cotton-candy"] #adventure .scene-title h2 { color:#4A2B45; }
+
+body[data-appearance="cotton-candy"] #portal-reward .home-modal-footer { background:transparent; }
+body[data-appearance="cotton-candy"] #portal-reward .portal-card, body[data-appearance="cotton-candy"] #portal-reward .portal-card.revealed { color:#4A2B45; background:linear-gradient(#FFFFFF,#FFF2F9) padding-box, conic-gradient(#FA879E,#FFCA7C,#FBEF9B,#9AE8BC,#8FD5FF,#B3A3F6,#EDA1ED,#FA879E) border-box !important; }
+body[data-appearance="cotton-candy"] #portal-reward .portal-card :is(strong,.home-reward-name) { color:#4A2B45; }
+body[data-appearance="cotton-candy"] #portal-reward .portal-card :is(small,.reward-category) { color:#8A5A80; }
+body[data-appearance="cotton-candy"] #portal-reward .portal-card::before, body[data-appearance="cotton-candy"] #portal-reward .portal-card::after { color:#E8B33C; }
+body[data-appearance="cotton-candy"] #portal-reward .portal-card .card-rune { color:#E8B33C; text-shadow:none; }
+body[data-appearance="cotton-candy"] #portal-reward .portal-card:disabled:not(.revealed) { filter:none; opacity:.5; }
+body[data-appearance="cotton-candy"] #portal-reward .reward-star { color:#E8B33C; }
+body[data-appearance="cotton-candy"] #portal-reward .reward-accessory-preview { background:#FFFFFF; }
+body[data-appearance="cotton-candy"] #gem-discovery-title { color:#C22D7E; text-shadow:none; }
