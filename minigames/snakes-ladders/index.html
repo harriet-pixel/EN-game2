@@ -40,8 +40,8 @@ button{cursor:pointer}
 /* ---------- play ---------- */
 #play{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,max(24vw,32dvh),480px);gap:14px;padding:62px 14px 14px}
 #board-area{position:relative;min-width:0;min-height:0;display:grid;place-items:center}
-#board{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px #14141418;background:#fff}
-#grid{position:absolute;inset:0;display:grid}
+#board{position:relative;aspect-ratio:1;border-radius:16px;box-shadow:0 10px 30px #14141418;background:#fff}
+#grid{position:absolute;inset:0;display:grid;border-radius:16px;overflow:hidden}
 .cell{position:relative;border:1px solid #ffffff99;display:flex;align-items:flex-end;justify-content:flex-start;overflow:hidden}
 .cell.odd{background:#FFF7FB}
 .cell.even{background:#FFFBEA}
@@ -54,7 +54,7 @@ button{cursor:pointer}
 .cell .tag{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cell) * .74);line-height:1;z-index:2;pointer-events:none}
 .cell .start-tag{font-size:calc(var(--cell) * .3);font-weight:700;letter-spacing:.04em;color:#B03A6A}
 #overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-#tokens{position:absolute;inset:0;z-index:4}
+#tokens{position:absolute;inset:0;z-index:6}
 .token{position:absolute;width:var(--tk);height:var(--tk);margin:calc(var(--tk) / -2) 0 0 calc(var(--tk) / -2);border-radius:50%;border:3px solid #fff;background:var(--pc) center/cover no-repeat;display:grid;place-items:center;font-size:calc(var(--tk) * .55);line-height:1;box-shadow:0 3px 8px #0003;transition:left var(--step,.5s) cubic-bezier(.3,1.1,.4,1),top var(--step,.5s) cubic-bezier(.3,1.1,.4,1);cursor:grab;touch-action:none;overflow:hidden}
 .token.dragging{transition:none;cursor:grabbing;transform:scale(1.15);z-index:9}
 .token.hop{animation:hop var(--step,.5s) ease}
@@ -94,17 +94,16 @@ button{cursor:pointer}
 #content-card img{max-width:100%;max-height:70vh;object-fit:contain;border-radius:14px}
 #content-card .text{font-size:clamp(40px,min(11vh,9vw),140px);font-weight:700;text-align:center;line-height:1.25;overflow:auto;max-height:70vh;word-break:break-word;user-select:text}
 
-#win{position:absolute;inset:0;z-index:45;display:grid;place-items:center;background:#FFFCF4F2;padding:20px}
-#win .box{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
-#win h2{margin:0;font-size:clamp(30px,7vh,56px)}
-#win .btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#win{position:absolute;inset:0;z-index:45;display:grid;place-items:stretch;background:#FFFCF4F2;padding:0}
+#win .box{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:center;gap:clamp(12px,2.5dvh,28px);width:100%;height:100%;padding:clamp(18px,4dvh,54px) clamp(16px,3vw,48px);text-align:center}
+#win h2{margin:0;align-self:start;font-size:clamp(30px,7vh,56px)}
+#win .btns{display:flex;gap:clamp(12px,2vw,26px);flex-wrap:wrap;justify-content:center;align-self:end}
 #win h2{font-size:clamp(32px,7.5dvh,64px)}
-#win-roster{gap:clamp(18px,4dvh,56px);align-items:flex-start}
+#win-roster{gap:clamp(30px,7dvh,120px);align-items:center;justify-content:center;flex-wrap:wrap;align-self:center}
 #win-roster .face{width:clamp(88px,17dvh,190px);border-width:clamp(5px,1dvh,10px);font-size:clamp(42px,8.5dvh,96px)}
 #win-roster .nm{font-size:clamp(17px,2.9dvh,32px);padding:clamp(3px,.7dvh,8px) clamp(12px,2dvh,24px);max-width:11em}
-#win .rank{display:flex;align-items:center;justify-content:center;gap:.4em;font-size:clamp(22px,3.8dvh,44px);font-weight:700;color:var(--ink);margin-top:clamp(4px,.9dvh,12px);white-space:nowrap}
-#win .rank .medal{font-size:1.2em;line-height:1}
-#win .rank .stars{color:#C98A00}
+#win .who .medal{font-size:clamp(36px,6.5dvh,86px);line-height:1;margin-bottom:clamp(2px,.6dvh,8px)}
+#win .who .stars{font-size:clamp(44px,7.6dvh,88px);font-weight:700;color:#C98A00;white-space:nowrap;margin-top:clamp(2px,.8dvh,10px)}
 
 #fx{position:absolute;inset:0;pointer-events:none;z-index:46;overflow:hidden}
 .bit{position:absolute;width:var(--s);height:calc(var(--s) * .55);background:var(--c);border-radius:2px;animation:fall var(--t) cubic-bezier(.25,.7,.4,1) forwards}
@@ -112,6 +111,7 @@ button{cursor:pointer}
 @keyframes fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 #toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:12px 24px;border-radius:999px;background:#fff;border:2px solid var(--line);color:#141414;font-weight:600;font-size:17px;box-shadow:0 6px 18px #0000001f;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
+#win:not([hidden]) ~ #toast{bottom:clamp(104px,15dvh,190px)}
 
 /* ---------- settings ---------- */
 #settings-overlay{position:absolute;inset:0;z-index:60;background:#1414144d;display:flex;justify-content:center;padding:18px;overflow:auto}
@@ -492,10 +492,9 @@ function showWin(){const order=ranking(),champ=settings.players[order[0]];
  $('#win-text').textContent=settings.endMode==='first'?'🏆 '+(champ?.name||'')+' 抵達終點！':'🏆 全員都抵達終點了！';
  $('#win-roster').replaceChildren(...order.map((i,rank)=>{const el=whoEl(settings.players[i],i);
   const medal=['🥇','🥈','🥉'][rank]||'';const stars=starsFor(rank);
-  const line=document.createElement('div');line.className='rank';
-  line.append(Object.assign(document.createElement('span'),{className:'medal',textContent:medal||'第 '+(rank+1)+' 名'}));
-  if(stars&&settings.players[i].student!==false)line.append(Object.assign(document.createElement('span'),{className:'stars',textContent:'⭐ +'+stars}));
-  el.append(line);return el}));
+  el.prepend(Object.assign(document.createElement('div'),{className:'medal',textContent:medal||'第 '+(rank+1)+' 名'}));
+  if(stars)el.append(Object.assign(document.createElement('div'),{className:'stars',textContent:'⭐ +'+stars}));
+  return el}));
  $('#win').hidden=false;sfx.win();confetti();payStars(order)}
 async function payStars(order){if(!game||game.paid)return;game.paid=true;persist();
  let total=0;for(let rank=0;rank<order.length;rank++){const i=order[rank],p=settings.players[i],stars=starsFor(rank);
