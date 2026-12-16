@@ -86,9 +86,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #numbers.nudge .num:not(.used){animation:nudge .5s}
 @keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
-#undo{position:absolute;left:10px;bottom:10px;z-index:20;width:38px;height:38px;border:0;border-radius:12px;background:#ffffff88;font-size:18px;opacity:.35}
-#undo:hover{opacity:1}
-#undo:disabled{opacity:.12;cursor:default}
+.tool:disabled{opacity:.3;cursor:default}
 
 /* messages */
 #cheer{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:clamp(48px,10vh,96px);font-weight:700;color:#FFB800;-webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:0 6px 0 #0002;pointer-events:none;z-index:30;opacity:0}
@@ -220,6 +218,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 
   <div class="toolbar">
    <button type="button" class="tool" id="lesson-toggle" aria-pressed="false" title="課文">📖</button>
+   <button type="button" class="tool" id="undo" title="返回上一步" disabled>↶</button>
    <button type="button" class="tool" id="mute" aria-pressed="false" title="靜音">🔊</button>
    <button type="button" class="tool quiet" id="restart" title="重新開始">🔄</button>
    <button type="button" class="tool quiet" id="fullscreen" title="全螢幕">⛶</button>
@@ -272,7 +271,6 @@ button{font-family:inherit;color:inherit;cursor:pointer}
    </div>
   </section>
 
-  <button type="button" id="undo" title="復原上一步（老師用）" disabled>↶</button>
   <div id="cheer" aria-live="polite"></div>
   <div id="toast" role="status"></div>
   <div id="fx"></div>

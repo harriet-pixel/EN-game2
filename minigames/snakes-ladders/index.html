@@ -21,6 +21,7 @@ button{cursor:pointer}
 .toolbar{position:absolute;top:10px;left:10px;display:flex;gap:8px;z-index:20}
 .tool{width:44px;height:44px;border:0;border-radius:13px;background:#ffffffcc;font-size:21px;box-shadow:0 3px 0 #0000001a}
 .tool:hover{background:#fff}
+.tool:disabled{opacity:.3;cursor:default}
 .tool.quiet{opacity:.5}
 .tool.quiet:hover{opacity:1}
 
@@ -38,8 +39,8 @@ button{cursor:pointer}
 .who .nm{max-width:8em;padding:2px 12px;border-radius:999px;background:var(--pc);color:#fff;font-weight:600;font-size:clamp(13px,1.9vh,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- play ---------- */
-#play{position:absolute;inset:0;display:flex;align-items:stretch;justify-content:center;gap:clamp(10px,1.6vw,28px);padding:62px 14px 14px}
-#board-area{position:relative;flex:0 1 auto;min-width:0;min-height:0;display:grid;place-items:center}
+#play{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;gap:clamp(10px,1.6vw,28px);padding:62px 14px 14px}
+#board-area{position:relative;flex:0 0 auto;min-width:0;min-height:0;display:grid;place-items:center}
 #board{position:relative;aspect-ratio:1;border-radius:16px;box-shadow:0 10px 30px #14141418;background:#fff}
 #grid{position:absolute;inset:0;display:grid;border-radius:16px;overflow:hidden}
 .cell{position:relative;border:1px solid #ffffff99;display:flex;align-items:flex-end;justify-content:flex-start;overflow:hidden}
@@ -62,19 +63,22 @@ button{cursor:pointer}
 .token.done{outline:3px solid #FFC83D;outline-offset:2px}
 @keyframes hop{50%{transform:translateY(-28%) scale(1.12)}}
 
-#side{flex:0 0 clamp(220px,max(22vw,28dvh),460px);display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto}
+#side{flex:1 1 auto;align-self:center;height:var(--board,100%);display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto}
+#side .card:first-child{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+#side .card > :where(.turn,.dice-row,.sum,.btn,.standings){max-width:min(100%,620px);margin-inline:auto}
+#side .turn{justify-content:center}
 .card{width:100%;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:clamp(12px,2.2dvh,22px);padding:clamp(9px,1.7dvh,18px) clamp(11px,1.9dvh,20px)}
 .turn{display:flex;align-items:center;gap:clamp(8px,1.5dvh,16px);min-width:0}
 .turn .face{flex:0 1 auto;width:clamp(48px,9dvh,96px);max-width:36%;border-width:clamp(3px,.6dvh,6px);font-size:clamp(24px,4.4dvh,46px)}
 .turn .who-name{font-size:clamp(16px,2.7dvh,28px);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .turn .face.active{box-shadow:0 0 0 5px #fff,0 0 0 10px color-mix(in srgb,var(--pc) 55%,transparent);animation:bump 1s ease-in-out infinite}
 @keyframes bump{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.dice-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;min-height:clamp(74px,11vh,116px);margin:10px 0 4px}
-.die{width:clamp(64px,10vh,104px);aspect-ratio:1;border-radius:12px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #0000001a;display:block}
+.dice-row{display:flex;flex-wrap:wrap;gap:clamp(10px,1.4vw,20px);justify-content:center;align-items:center;min-height:clamp(100px,max(11vw,20dvh),220px);margin:clamp(8px,1.6dvh,18px) 0 4px}
+.die{width:clamp(90px,max(11vw,20dvh),208px);aspect-ratio:1;border-radius:12px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #0000001a;display:block}
 .die svg{width:100%;height:100%;display:block}
 .die.rolling{animation:shake .12s linear infinite}
 @keyframes shake{0%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}100%{transform:rotate(-7deg)}}
-.sum{text-align:center;font-size:clamp(20px,2.6vh,26px);font-weight:700;min-height:1.4em}
+.sum{text-align:center;font-size:clamp(20px,max(2vw,3dvh),40px);font-weight:700;min-height:1.4em}
 .btn{width:100%;border:0;border-radius:clamp(10px,1.8dvh,18px);padding:clamp(9px,1.7dvh,18px);font-size:clamp(15px,2.4dvh,24px);font-weight:700;background:#FFF3C9;color:#141414;box-shadow:0 4px 0 #EBD48A}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #EBD48A}
 .btn.primary{background:linear-gradient(180deg,#FFA6C9,#F26C9C);color:#fff;box-shadow:0 5px 0 #CE4F7C;font-size:clamp(17px,2.9dvh,29px)}
@@ -162,7 +166,7 @@ button{cursor:pointer}
 @media (max-width:860px){
  #play{flex-direction:column;padding-top:58px}
  #board-area{flex:1 1 auto;min-height:0}
- #side{flex:0 0 auto;width:100%;max-height:38dvh;flex-direction:row;flex-wrap:wrap;overflow:visible}
+ #side{flex:0 0 auto;width:100%;height:auto;max-height:38dvh;flex-direction:row;flex-wrap:wrap;overflow:visible}
  #side .card{flex:1;min-width:150px;width:auto}
  #side .dice-row{min-height:clamp(50px,7dvh,76px);margin:6px 0 2px}
 }
@@ -172,6 +176,7 @@ button{cursor:pointer}
 <body>
 <div id="app">
  <div class="toolbar">
+  <button type="button" class="tool" id="undo" title="返回上一步" disabled>↶</button>
   <button type="button" class="tool" id="mute" aria-pressed="false" title="靜音">🔊</button>
   <button type="button" class="tool quiet" id="restart" title="重新開始">🔄</button>
   <button type="button" class="tool quiet" id="fullscreen" title="全螢幕">⛶</button>
@@ -300,7 +305,7 @@ function playerDefault(i){if(i===1)return {name:'Ms.Coco',emoji:'🐼',avatar:TE
 const DEFAULTS={size:8,dice:1,ladders:4,snakes:4,weights:[...DEFAULT_W],endMode:'first',zoomOnStop:true,starsFirst:3,starsSecond:1,
  players:[{name:'玩家 1',emoji:'🦊',avatar:null,student:true},{name:'Ms.Coco',emoji:'🐼',avatar:TEACHER_AVATAR,student:false}]};
 
-let settings=load(),contents=[],game=null,busy=false,db=null,site={name:'',avatar:null};
+let settings=load(),contents=[],game=null,undoStack=[],busy=false,db=null,site={name:'',avatar:null};
 let muted=store.get(MKEY)==='1';
 
 function load(){const s=clone(DEFAULTS);try{const raw=JSON.parse(store.get(SKEY)||'null');if(raw&&typeof raw==='object')Object.assign(s,sane(raw))}catch{}return s}
@@ -427,30 +432,36 @@ function renderSide(){const i=game.turn,p=settings.players[i];
  const list=$('#standings');list.replaceChildren(...settings.players.map((q,k)=>{const row=document.createElement('div');row.className='row';row.style.setProperty('--pc',color(k));
   row.append(Object.assign(document.createElement('i'),{className:'dot'}),Object.assign(document.createElement('span'),{textContent:q.name}),
    Object.assign(document.createElement('b'),{textContent:game.done[k]?'🏆 抵達':'第 '+game.pos[k]+' 格'}));return row}));
- $('#roll').disabled=busy||game.done[i];$('#next').disabled=busy}
+ $('#roll').disabled=busy||game.done[i];$('#next').disabled=busy;renderUndo()}
 function fitBoard(){const play=$('#play'),area=$('#board-area'),side=$('#side');if(!play.clientWidth||!play.clientHeight)return;
  const cs=getComputedStyle(play),column=cs.flexDirection==='column';
  let w,h;
  if(column){w=area.clientWidth;h=area.clientHeight}
- else{const gap=parseFloat(cs.columnGap)||0;
-  w=play.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-side.getBoundingClientRect().width-gap;
+ else{const gap=parseFloat(cs.columnGap)||0,minSide=220;
+  w=play.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-minSide-gap;
   h=play.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)}
  if(!(w>0)||!(h>0))return;
  const px=Math.max(160,Math.floor(Math.min(w,h)));
+ play.style.setProperty('--board',px+'px');
  const board=$('#board');board.style.width=px+'px';board.style.setProperty('--cell',(px/settings.size)+'px');
  $('#tokens').style.setProperty('--tk',(px/settings.size*.62)+'px')}
-function renderAll(){renderGrid();renderOverlay();renderTokens();renderSide();fitBoard()}
+function renderAll(){renderGrid();renderOverlay();renderTokens();renderSide();renderUndo();fitBoard()}
 
 /* ---------- game ---------- */
-function newGame(){const b=makeBoard();game={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),size:settings.size,ladders:b.ladders,snakes:b.snakes,assign:assignContents(),
+function newGame(){undoStack=[];const b=makeBoard();game={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),size:settings.size,ladders:b.ladders,snakes:b.snakes,assign:assignContents(),
  pos:settings.players.map(()=>1),done:settings.players.map(()=>false),order:[],turn:0,paid:false};persist();renderAll();$('#sum').textContent='';$('#dice-row').replaceChildren()}
-function persist(){if(game)store.set(GKEY,JSON.stringify(game))}
-function restore(){try{const g=JSON.parse(store.get(GKEY)||'null');
+function persist(){if(game)store.set(GKEY,JSON.stringify({game,undo:undoStack.slice(-20)}))}
+function snapshot(){if(!game)return;undoStack.push(clone(game));if(undoStack.length>20)undoStack.shift()}
+function renderUndo(){$('#undo').disabled=busy||!game||!undoStack.length}
+function undo(){if(busy||!undoStack.length)return;game=undoStack.pop();persist();
+ $('#win').hidden=true;$('#content-card').hidden=true;show('play');renderAll();toast('已回到上一步')}
+function restore(){try{const raw=JSON.parse(store.get(GKEY)||'null');const g=raw&&raw.game?raw.game:raw;
+ undoStack=raw&&Array.isArray(raw.undo)?raw.undo:[];
  if(!g||g.size!==settings.size||!Array.isArray(g.pos)||g.pos.length!==settings.players.length)return false;
  if(!Array.isArray(g.ladders)||!Array.isArray(g.snakes)||!Array.isArray(g.done))return false;
  g.order=Array.isArray(g.order)?g.order:[];g.id=typeof g.id==='string'?g.id:Date.now().toString(36);g.paid=g.paid===true;
  game=g;return true}catch{return false}}
-function setBusy(v){busy=v;$('#app').classList.toggle('busy',v);if(game)renderSide()}
+function setBusy(v){busy=v;$('#app').classList.toggle('busy',v);renderUndo();if(game)renderSide()}
 function rollDie(){const w=settings.weights,total=w.reduce((a,b)=>a+b,0);if(!(total>0))return 1+Math.floor(Math.random()*6);
  let r=Math.random()*total;for(let i=0;i<6;i++){r-=w[i];if(r<0)return i+1}return 6}
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -462,7 +473,7 @@ async function showDice(values){const row=$('#dice-row');$('#sum').textContent='
  if(spin){for(let k=0;k<6;k++){row.replaceChildren(...values.map(()=>dieEl(1+Math.floor(Math.random()*6),true)));await wait(70)}}
  row.replaceChildren(...values.map(v=>dieEl(v,false)));
  $('#sum').textContent=values.length>1?values.join(' + ')+' = '+values.reduce((a,b)=>a+b,0):'擲出 '+values[0];await wait(220)}
-async function doRoll(){if(busy||!game||game.done[game.turn])return;setBusy(true);
+async function doRoll(){if(busy||!game||game.done[game.turn])return;snapshot();setBusy(true);
  const values=[...Array(settings.dice)].map(()=>rollDie());await showDice(values);
  await advance(values.reduce((a,b)=>a+b,0));setBusy(false)}
 async function advance(steps){const i=game.turn,end=lastCell(),box=$('#tokens');
@@ -540,7 +551,7 @@ $('#tokens').addEventListener('pointerdown',e=>{const t=e.target.closest('.token
  drag={el:t,i:Number(t.dataset.i),id:e.pointerId};t.setPointerCapture(e.pointerId);t.classList.add('dragging');e.preventDefault()});
 $('#tokens').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const r=$('#board').getBoundingClientRect();
  drag.el.style.left=((e.clientX-r.left)/r.width*100)+'%';drag.el.style.top=((e.clientY-r.top)/r.height*100)+'%'});
-function endDrag(e){if(!drag||e.pointerId!==drag.id)return;const {el,i}=drag;drag=null;el.classList.remove('dragging');
+function endDrag(e){if(!drag||e.pointerId!==drag.id)return;const {el,i}=drag;drag=null;el.classList.remove('dragging');snapshot();
  const r=$('#board').getBoundingClientRect(),n=settings.size;
  const col=Math.floor((e.clientX-r.left)/r.width*n),row=Math.floor((e.clientY-r.top)/r.height*n);
  if(col>=0&&col<n&&row>=0&&row<n){const fromBottom=n-1-row,inRow=fromBottom%2===0?col:n-1-col,num=fromBottom*n+inRow+1;
@@ -652,7 +663,8 @@ $('#go').onclick=()=>{actx();startGame()};
 $('#again').onclick=()=>{$('#win').hidden=true;startGame()};
 $('#back-start').onclick=()=>{$('#win').hidden=true;game=null;store.del(GKEY);renderRoster();show('start')};
 $('#roll').onclick=doRoll;
-$('#next').onclick=()=>{if(busy||!game)return;nextTurn()};
+$('#next').onclick=()=>{if(busy||!game)return;snapshot();nextTurn()};
+$('#undo').onclick=undo;
 $('#restart').onclick=async()=>{if(busy||!game)return;if(await ask('要重新開始嗎？棋盤與棋子都會重來。'))startGame()};
 $('#mute').onclick=()=>{muted=!muted;store.set(MKEY,muted?'1':'0');renderMute()};
 $('#fullscreen').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch{}};
