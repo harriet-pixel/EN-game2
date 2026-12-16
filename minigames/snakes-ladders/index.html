@@ -39,7 +39,7 @@ button{cursor:pointer}
 .who .nm{max-width:8em;padding:2px 12px;border-radius:999px;background:var(--pc);color:#fff;font-weight:600;font-size:clamp(13px,1.9vh,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- play ---------- */
-#play{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;gap:clamp(10px,1.6vw,28px);padding:62px 14px 14px}
+#play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.6vw,28px);padding:62px 14px 14px}
 #board-area{position:relative;flex:0 0 auto;min-width:0;min-height:0;display:grid;place-items:center}
 #board{position:relative;aspect-ratio:1;border-radius:16px;box-shadow:0 10px 30px #14141418;background:#fff}
 #grid{position:absolute;inset:0;display:grid;border-radius:16px;overflow:hidden}
@@ -460,15 +460,17 @@ function fitBoard(){const play=$('#play'),area=$('#board-area'),side=$('#side');
  if(column){w=area.clientWidth;h=area.clientHeight}
  else{const gap=parseFloat(cs.columnGap)||0,handle=$('#splitter').offsetWidth||0,minSide=220;
   const avail=play.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-gap*2-handle;
-  const manual=Number.isFinite(settings.sideWidth)?Math.min(Math.max(settings.sideWidth,minSide),Math.max(minSide,avail-200)):null;
-  side.style.flex=manual?'0 0 '+manual+'px':'';
-  w=avail-(manual??minSide);
-  h=play.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)}
+  h=play.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const rough=Math.min(h,avail-minSide);
+  let sideW=Number.isFinite(settings.sideWidth)?settings.sideWidth:Math.min(Math.max(rough*.52,240),560);
+  sideW=Math.round(Math.min(Math.max(sideW,minSide),Math.max(minSide,avail-200)));
+  side.style.flex='0 0 '+sideW+'px';
+  w=avail-sideW}
  if(!(w>0)||!(h>0))return;
  const px=Math.max(160,Math.floor(Math.min(w,h)));
  play.style.setProperty('--board',px+'px');
  const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
- if(!column){const sideW=Math.max(200,play.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-(parseFloat(cs.columnGap)||0)*2-($('#splitter').offsetWidth||0)-px);
+ if(!column){const sideW=Math.max(200,side.getBoundingClientRect().width||parseFloat(side.style.flexBasis)||260);
   side.style.setProperty('--k',clamp(Math.min(px/860,sideW/620),.5,1.5).toFixed(3));
   side.style.setProperty('--die',Math.round(clamp(Math.min(sideW*.46,px*.3),72,312))+'px')}
  else{side.style.setProperty('--k',clamp(area.clientWidth/900,.5,1).toFixed(3));
@@ -723,9 +725,9 @@ document.addEventListener('change',async e=>{
   renderContentList();$('#settings-note').textContent='已加入 '+added+' 張圖片'+(failed?`（${failed} 個檔案無法使用）`:'')+'。'}
  if(e.target.id==='config-file'){const f=e.target.files[0];e.target.value='';if(f)importConfig(f)}});
 {const sp=$('#splitter'),play=$('#play');let dragId=null;
- const widthAt=x=>{const cs=getComputedStyle(play);return play.getBoundingClientRect().right-parseFloat(cs.paddingRight)-x-sp.offsetWidth/2};
- sp.addEventListener('pointerdown',e=>{if(getComputedStyle(play).flexDirection==='column')return;dragId=e.pointerId;sp.setPointerCapture(e.pointerId);sp.classList.add('dragging');e.preventDefault()});
- sp.addEventListener('pointermove',e=>{if(e.pointerId!==dragId)return;settings.sideWidth=Math.round(widthAt(e.clientX));fitBoard()});
+ let startX=0,startW=0;
+ sp.addEventListener('pointerdown',e=>{if(getComputedStyle(play).flexDirection==='column')return;dragId=e.pointerId;startX=e.clientX;startW=$('#side').getBoundingClientRect().width;sp.setPointerCapture(e.pointerId);sp.classList.add('dragging');e.preventDefault()});
+ sp.addEventListener('pointermove',e=>{if(e.pointerId!==dragId)return;settings.sideWidth=Math.round(startW+(startX-e.clientX));fitBoard()});
  const stop=e=>{if(e.pointerId!==dragId)return;dragId=null;sp.classList.remove('dragging');save()};
  sp.addEventListener('pointerup',stop);sp.addEventListener('pointercancel',stop);
  sp.addEventListener('dblclick',()=>{settings.sideWidth=null;fitBoard();save();toast('卡片寬度已恢復自動')});
