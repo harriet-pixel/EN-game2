@@ -54,9 +54,9 @@ button{cursor:pointer}
 .cell .tag{position:absolute;right:3px;bottom:2px;font-size:calc(var(--cell) * .26);z-index:2}
 #overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 #tokens{position:absolute;inset:0;z-index:4}
-.token{position:absolute;width:var(--tk);height:var(--tk);margin:calc(var(--tk) / -2) 0 0 calc(var(--tk) / -2);border-radius:50%;border:3px solid #fff;background:var(--pc) center/cover no-repeat;display:grid;place-items:center;font-size:calc(var(--tk) * .55);line-height:1;box-shadow:0 3px 8px #0003;transition:left .22s cubic-bezier(.3,1.4,.5,1),top .22s cubic-bezier(.3,1.4,.5,1);cursor:grab;touch-action:none;overflow:hidden}
+.token{position:absolute;width:var(--tk);height:var(--tk);margin:calc(var(--tk) / -2) 0 0 calc(var(--tk) / -2);border-radius:50%;border:3px solid #fff;background:var(--pc) center/cover no-repeat;display:grid;place-items:center;font-size:calc(var(--tk) * .55);line-height:1;box-shadow:0 3px 8px #0003;transition:left var(--step,.5s) cubic-bezier(.3,1.1,.4,1),top var(--step,.5s) cubic-bezier(.3,1.1,.4,1);cursor:grab;touch-action:none;overflow:hidden}
 .token.dragging{transition:none;cursor:grabbing;transform:scale(1.15);z-index:9}
-.token.hop{animation:hop .22s ease}
+.token.hop{animation:hop var(--step,.5s) ease}
 .token.done{outline:3px solid #FFC83D;outline-offset:2px}
 @keyframes hop{50%{transform:translateY(-28%) scale(1.12)}}
 
@@ -82,8 +82,6 @@ button{cursor:pointer}
 .standings .dot{width:14px;height:14px;border-radius:50%;background:var(--pc);flex-shrink:0}
 .standings .row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .standings .row b{color:var(--sub);font-weight:600}
-.scale-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
-.scale-row input{flex:1}
 
 /* ---------- content card ---------- */
 #content-card{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:#2E2A4566;padding:20px}
@@ -189,7 +187,6 @@ button{cursor:pointer}
    </div>
    <div class="card">
     <div class="standings" id="standings"></div>
-    <div class="scale-row"><span>格子大小</span><input type="range" id="scale" min="60" max="140" step="5"><output id="scale-out"></output></div>
    </div>
   </div>
  </section>
@@ -239,7 +236,8 @@ button{cursor:pointer}
   <input type="file" id="avatar-file" accept="image/*" hidden>
 
   <h3>格子內容</h3>
-  <p class="hint">每局開始時隨機分配到一般格子（起點與終點除外）；內容比格子少時會循環使用。</p>
+  <p class="hint">每局開始時隨機分配到一般格子（起點與終點除外）。內容夠多時每格都不重複；不夠時會循環使用，每筆出現的次數最多差一次。</p>
+  <p class="hint" id="coverage"></p>
   <div class="row"><button type="button" class="small" id="add-images">📷 批量上傳圖片</button><button type="button" class="small" id="clear-contents">🗑 全部清空</button><span class="hint" id="content-count"></span></div>
   <input type="file" id="content-files" accept="image/*" multiple hidden>
   <label for="bulk-text">批量貼上文字（一行一格）</label>
@@ -270,7 +268,7 @@ const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:
 const clone=o=>JSON.parse(JSON.stringify(o));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)');
-const DEFAULTS={size:8,dice:1,ladders:4,snakes:4,weights:[...DEFAULT_W],endMode:'first',zoomOnStop:true,scale:100,
+const DEFAULTS={size:8,dice:1,ladders:4,snakes:4,weights:[...DEFAULT_W],endMode:'first',zoomOnStop:true,
  players:[{name:'玩家 1',emoji:'🦊',avatar:null},{name:'玩家 2',emoji:'🐼',avatar:null}]};
 
 let settings=load(),contents=[],game=null,busy=false,db=null,site={name:'',avatar:null};
@@ -286,7 +284,6 @@ function sane(raw){const out={};
  if(Array.isArray(raw.weights)&&raw.weights.length===6&&raw.weights.every(n=>Number.isFinite(n)&&n>=0)&&raw.weights.some(n=>n>0))out.weights=raw.weights.map(Number);
  if(raw.endMode==='first'||raw.endMode==='all')out.endMode=raw.endMode;
  if(typeof raw.zoomOnStop==='boolean')out.zoomOnStop=raw.zoomOnStop;
- if(int(raw.scale,60,140)!==undefined)out.scale=raw.scale;
  if(Array.isArray(raw.players)&&raw.players.length>=1){out.players=raw.players.slice(0,4).map((p,i)=>({
   name:typeof p?.name==='string'&&p.name.trim()?p.name.slice(0,12):'玩家 '+(i+1),
   emoji:typeof p?.emoji==='string'&&p.emoji?p.emoji.slice(0,4):EMOJIS[i%EMOJIS.length],
@@ -320,7 +317,7 @@ const sfx={
  hop(){const c=actx();if(!c)return;tone(c,{f:740,f2:1050,d:.1,type:'triangle',v:.13})},
  dice(){const c=actx();if(!c)return;noise(c,{d:.42,v:.35,freq:1500})},
  climb(){const c=actx();if(!c)return;[523,659,784,1046,1319].forEach((f,i)=>tone(c,{f,t:i*.08,d:.22,type:'triangle',v:.15}))},
- slide(){const c=actx();if(!c)return;tone(c,{f:880,f2:160,d:.75,type:'sawtooth',v:.14})},
+ slide(){const c=actx();if(!c)return;tone(c,{f:880,f2:160,d:.55,type:'sawtooth',v:.14})},
  win(){const c=actx();if(!c)return;[523,659,784,1046].forEach((f,i)=>tone(c,{f,t:i*.13,d:.4,type:'triangle',v:.17}));tone(c,{f:1319,t:.55,d:.8,type:'triangle',v:.14})},
  card(){const c=actx();if(!c)return;tone(c,{f:660,d:.14,type:'sine',v:.14});tone(c,{f:990,t:.12,d:.2,type:'sine',v:.12})}
 };
@@ -365,17 +362,22 @@ function renderGrid(){const n=settings.size,grid=$('#grid');grid.style.gridTempl
 function renderOverlay(){const n=settings.size,svg=$('#overlay');svg.setAttribute('viewBox',`0 0 ${n} ${n}`);
  const mid=num=>{const {row,col}=cellRC(num,n);return {x:col+.5,y:row+.5}};
  const parts=[];
- for(const l of game.ladders){const a=mid(l.from),b=mid(l.to),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,px=-dy/len*.16,py=dx/len*.16;
-  parts.push(`<g opacity=".55"><line x1="${a.x+px}" y1="${a.y+py}" x2="${b.x+px}" y2="${b.y+py}" stroke="#C98A4B" stroke-width=".1" stroke-linecap="round"/><line x1="${a.x-px}" y1="${a.y-py}" x2="${b.x-px}" y2="${b.y-py}" stroke="#C98A4B" stroke-width=".1" stroke-linecap="round"/>`);
-  const rungs=Math.max(2,Math.round(len/.45));for(let i=1;i<rungs;i++){const t=i/rungs,x=a.x+dx*t,y=a.y+dy*t;parts.push(`<line x1="${x+px}" y1="${y+py}" x2="${x-px}" y2="${y-py}" stroke="#E0A867" stroke-width=".07" stroke-linecap="round"/>`)}
-  parts.push('</g>');
-  parts.push(`<text x="${a.x}" y="${a.y+.14}" font-size=".42" text-anchor="middle" opacity=".95">🪜</text>`);
-  parts.push(`<g opacity=".95"><circle cx="${b.x}" cy="${b.y}" r="0.17" fill="#C98A4B"/><text x="${b.x}" y="${b.y+.09}" font-size=".24" text-anchor="middle" fill="#fff">▲</text></g>`)}
- for(const s of game.snakes){const a=mid(s.from),b=mid(s.to),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,px=-dy/len,py=dx/len,amp=.5;
+ for(const l of game.ladders){const a=mid(l.from),b=mid(l.to),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,px=-dy/len*.17,py=dx/len*.17;
+  parts.push(`<g opacity=".6"><line x1="${a.x+px}" y1="${a.y+py}" x2="${b.x+px}" y2="${b.y+py}" stroke="#C98A4B" stroke-width=".11" stroke-linecap="round"/><line x1="${a.x-px}" y1="${a.y-py}" x2="${b.x-px}" y2="${b.y-py}" stroke="#C98A4B" stroke-width=".11" stroke-linecap="round"/>`);
+  const rungs=Math.max(2,Math.round(len/.42));for(let i=1;i<rungs;i++){const t=i/rungs,x=a.x+dx*t,y=a.y+dy*t;parts.push(`<line x1="${x+px}" y1="${y+py}" x2="${x-px}" y2="${y-py}" stroke="#E0A867" stroke-width=".075" stroke-linecap="round"/>`)}
+  parts.push('</g>')}
+ for(const s2 of game.snakes){const a=mid(s2.from),b=mid(s2.to),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,px=-dy/len,py=dx/len,amp=.5;
   const c1x=a.x+dx*.3+px*amp,c1y=a.y+dy*.3+py*amp,c2x=a.x+dx*.7-px*amp,c2y=a.y+dy*.7-py*amp;
-  parts.push(`<path d="M${a.x} ${a.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${b.x} ${b.y}" fill="none" stroke="#5BBE72" stroke-width=".17" stroke-linecap="round" opacity=".55"/>`);
-  parts.push(`<text x="${a.x}" y="${a.y+.15}" font-size=".44" text-anchor="middle" opacity=".95">🐍</text>`);
-  parts.push(`<g opacity=".95"><circle cx="${b.x}" cy="${b.y}" r="0.17" fill="#3FA85C"/><text x="${b.x}" y="${b.y+.09}" font-size=".24" text-anchor="middle" fill="#fff">▼</text></g>`)}
+  const path=`M${a.x} ${a.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${b.x} ${b.y}`;
+  // body tapers from head to tail so the direction reads without any icon
+  parts.push(`<g opacity=".6"><path d="${path}" fill="none" stroke="#4FB06C" stroke-width=".2" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#9FDFAE" stroke-width=".07" stroke-linecap="round" stroke-dasharray=".12 .18"/></g>`);
+  const hx=(c1x-a.x),hy=(c1y-a.y),hl=Math.hypot(hx,hy)||1,ux=hx/hl,uy=hy/hl,nx=-uy,ny=ux;
+  parts.push(`<g opacity=".92"><circle cx="${a.x}" cy="${a.y}" r=".2" fill="#3FA85C"/>`+
+   `<circle cx="${a.x+nx*.08-ux*.03}" cy="${a.y+ny*.08-uy*.03}" r=".05" fill="#fff"/><circle cx="${a.x-nx*.08-ux*.03}" cy="${a.y-ny*.08-uy*.03}" r=".05" fill="#fff"/>`+
+   `<circle cx="${a.x+nx*.08-ux*.03}" cy="${a.y+ny*.08-uy*.03}" r=".022" fill="#1F3A28"/><circle cx="${a.x-nx*.08-ux*.03}" cy="${a.y-ny*.08-uy*.03}" r=".022" fill="#1F3A28"/>`+
+   `<path d="M${a.x-ux*.2} ${a.y-uy*.2} l${-ux*.14+nx*.06} ${-uy*.14+ny*.06} M${a.x-ux*.2} ${a.y-uy*.2} l${-ux*.14-nx*.06} ${-uy*.14-ny*.06}" stroke="#E0556A" stroke-width=".035" stroke-linecap="round" fill="none"/></g>`);
+  const tx=(b.x-c2x),ty=(b.y-c2y),tl=Math.hypot(tx,ty)||1,vx=tx/tl,vy=ty/tl,mx=-vy,my=vx;
+  parts.push(`<path d="M${b.x+vx*.14} ${b.y+vy*.14} L${b.x-vx*.1+mx*.09} ${b.y-vy*.1+my*.09} L${b.x-vx*.1-mx*.09} ${b.y-vy*.1-my*.09} Z" fill="#4FB06C" opacity=".8"/>`)}
  svg.innerHTML=parts.join('')}
 function renderTokens(){const n=settings.size,box=$('#tokens');
  if(box.children.length!==settings.players.length){box.replaceChildren();settings.players.forEach((p,i)=>{const t=document.createElement('div');t.className='token';t.dataset.i=i;box.append(t)})}
@@ -390,7 +392,7 @@ function renderSide(){const i=game.turn,p=settings.players[i];
    Object.assign(document.createElement('b'),{textContent:game.done[k]?'🏆 抵達':'第 '+game.pos[k]+' 格'}));return row}));
  $('#roll').disabled=busy||game.done[i];$('#next').disabled=busy}
 function fitBoard(){const area=$('#board-area');if(!area.clientWidth||!area.clientHeight)return;
- const base=Math.min(area.clientWidth,area.clientHeight),px=Math.max(200,Math.round(base*settings.scale/100));
+ const px=Math.max(160,Math.floor(Math.min(area.clientWidth,area.clientHeight)));
  const board=$('#board');board.style.width=px+'px';board.style.setProperty('--cell',(px/settings.size)+'px');
  $('#tokens').style.setProperty('--tk',(px/settings.size*.62)+'px')}
 function renderAll(){renderGrid();renderOverlay();renderTokens();renderSide();fitBoard()}
@@ -420,11 +422,11 @@ async function doRoll(){if(busy||!game||game.done[game.turn])return;setBusy(true
  await advance(values.reduce((a,b)=>a+b,0));setBusy(false)}
 async function advance(steps){const i=game.turn,end=lastCell(),box=$('#tokens');
  for(let k=0;k<steps&&game.pos[i]<end;k++){game.pos[i]=Math.min(end,game.pos[i]+1);renderTokens();sfx.hop();
-  const t=box.children[i];t.classList.remove('hop');void t.offsetWidth;t.classList.add('hop');await wait(reduceMotion.matches?60:250)}
+  const t=box.children[i];t.classList.remove('hop');void t.offsetWidth;t.classList.add('hop');await wait(reduceMotion.matches?60:500)}
  const land=game.pos[i];
  const ladder=game.ladders.find(l=>l.from===land),snake=game.snakes.find(s=>s.from===land);
- if(ladder){sfx.climb();toast('爬梯子！往上到第 '+ladder.to+' 格 🪜');game.pos[i]=ladder.to;renderTokens();await wait(reduceMotion.matches?120:800)}
- else if(snake){sfx.slide();toast('遇到蛇！滑到第 '+snake.to+' 格 🐍');game.pos[i]=snake.to;renderTokens();await wait(reduceMotion.matches?120:800)}
+ if(ladder){sfx.climb();toast('爬梯子！往上到第 '+ladder.to+' 格');game.pos[i]=ladder.to;renderTokens();await wait(reduceMotion.matches?120:700)}
+ else if(snake){sfx.slide();toast('遇到蛇！滑到第 '+snake.to+' 格');game.pos[i]=snake.to;renderTokens();await wait(reduceMotion.matches?120:700)}
  if(game.pos[i]>=end&&!game.done[i]){game.done[i]=true;sfx.win()}
  persist();renderTokens();renderSide();
  if(settings.zoomOnStop)await showContent(game.pos[i]);
@@ -503,11 +505,13 @@ function renderPlayersEdit(){const n=Math.min(4,Math.max(1,Number($('#set-count'
    b.onclick=()=>{p.emoji=e;p.avatar=null;faceStyle(face,p,i);[...emo.children].forEach(x=>x.setAttribute('aria-pressed',String(x.textContent===e)))};emo.append(b)});
   right.append(nameLabel,name,row,emo);card.append(face,right);box.append(card)})}
 function renderContentList(){const box=$('#content-list');box.replaceChildren();
- $('#content-count').textContent='目前 '+draft.contents.length+' 筆內容';
+ $('#content-count').textContent='目前 '+draft.contents.length+' 筆內容';renderCoverage();
  draft.contents.forEach(c=>{const d=document.createElement('div');d.className='cbox';
   if(c.type==='image'){const img=new Image();img.src=c.data;img.alt='';d.append(img)}else d.append(Object.assign(document.createElement('span'),{textContent:c.data}));
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.title='刪除';
   x.onclick=()=>{draft.contents=draft.contents.filter(y=>y!==c);renderContentList()};d.append(x);box.append(d)})}
+function renderCoverage(){const el=$('#coverage');if(!el)return;const n=Number($('#set-size').value)||settings.size,need=Math.max(0,n*n-2),have=draft?draft.contents.length:contents.length;
+ el.textContent=`${n}×${n} 棋盤有 ${need} 個一般格子，目前 ${have} 筆內容 — `+(have===0?'還沒有內容，格子會留白。':have>=need?'每格都會是不同的內容。':`每筆會用到 ${Math.floor(need/have)}～${Math.ceil(need/have)} 次。`)}
 function validate(){const errs=[];
  const int=(sel,lo,hi,label)=>{const raw=$(sel).value.trim(),v=Number(raw);
   if(!/^\d+$/.test(raw)||!Number.isInteger(v)||v<lo||v>hi){errs.push(label+'要是 '+lo+'～'+hi+' 的整數');return null}return v};
@@ -518,7 +522,7 @@ function validate(){const errs=[];
  if(w.some(v=>!Number.isFinite(v)||v<0))errs.push('骰子機率不能是負數或空白');
  else if(w.reduce((a,b)=>a+b,0)<=0)errs.push('骰子機率至少要有一個大於 0');
  if(size&&ladders!==null&&snakes!==null){const room=Math.max(0,size*size-2);
-  if((ladders+snakes)*2>room)errs.push('梯子加上蛇太多了，這個棋盤放不下（最多各佔兩格且不重疊）')}
+  if((ladders+snakes)*2>room)errs.push(`梯子加上蛇太多了：${size}×${size} 棋盤最多只能放 ${Math.floor(room/2)} 條（每條佔兩格且不重疊），目前是 ${ladders+snakes} 條`)}
  if(count!==null)for(let i=0;i<count;i++)if(!(draft.settings.players[i]?.name||'').trim())errs.push('請輸入玩家 '+(i+1)+' 的名稱');
  return {errs,size,dice,ladders,snakes,count,weights:w}}
 async function applySettings(e){e.preventDefault();const v=validate();
@@ -569,7 +573,6 @@ $('#mute').onclick=()=>{muted=!muted;store.set(MKEY,muted?'1':'0');renderMute()}
 $('#fullscreen').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch{}};
 $('#open-settings').onclick=openSettings;$('#start-settings').onclick=openSettings;
 $('#settings-overlay').addEventListener('click',e=>{if(e.target.id==='settings-overlay')closeSettings()});
-$('#scale').oninput=e=>{settings.scale=Number(e.target.value);$('#scale-out').textContent=settings.scale+'%';fitBoard();save()};
 document.addEventListener('submit',e=>{if(e.target.id==='settings')applySettings(e)});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(t.id==='settings-close')closeSettings();
@@ -582,7 +585,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(t.id==='clear-contents'){if(!draft.contents.length)return;ask('要清空全部 '+draft.contents.length+' 筆格子內容嗎？').then(ok=>{if(ok){draft.contents=[];renderContentList()}})}
  if(t.id==='export-config')exportConfig();
  if(t.id==='import-config')$('#config-file').click()});
-document.addEventListener('input',e=>{if(/^w[1-6]$/.test(e.target.id))renderWeightPreview();if(e.target.id==='set-count')renderPlayersEdit()});
+document.addEventListener('input',e=>{if(/^w[1-6]$/.test(e.target.id))renderWeightPreview();if(e.target.id==='set-count')renderPlayersEdit();if(e.target.id==='set-size')renderCoverage()});
 document.addEventListener('change',async e=>{
  if(e.target.id==='avatar-file'){const f=e.target.files[0];e.target.value='';if(!f||avatarTarget===null)return;
   try{draft.settings.players[avatarTarget].avatar=await squareAvatar(f,128);renderPlayersEdit();$('#settings-note').textContent='頭像已更新，按「套用」後生效。'}
@@ -601,7 +604,6 @@ window.addEventListener('resize',fitBoard);
  if(!store.get(SKEY)&&site.name)settings.players[0].name=site.name.slice(0,12);
  if(!store.get(SKEY)&&site.avatar)settings.players[0].avatar=site.avatar;
  await loadContents();
- $('#scale').value=settings.scale;$('#scale-out').textContent=settings.scale+'%';
  renderRoster();
  if(restore()){show('play');renderAll();if(finished())showWin()}else show('start')})();
 })();
