@@ -63,20 +63,36 @@ button{cursor:pointer}
 .token.done{outline:3px solid #FFC83D;outline-offset:2px}
 @keyframes hop{50%{transform:translateY(-28%) scale(1.12)}}
 
+#splitter{flex:0 0 14px;align-self:center;height:min(var(--board,60%),100%);border-radius:999px;background:transparent;cursor:col-resize;display:grid;place-items:center;touch-action:none}
+#splitter::before{content:'';width:6px;height:min(90px,60%);border-radius:999px;background:var(--line);transition:background .15s}
+#splitter:hover::before,#splitter:focus-visible::before,#splitter.dragging::before{background:#F26C9C}
+#splitter:focus-visible{outline:none}
 #side{flex:1 1 auto;align-self:center;height:var(--board,100%);display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto}
 #side .card:first-child{flex:1 1 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.6dvh,18px);justify-items:center}
 #side .card > :where(.turn,.dice-wrap,.btn-stack,.standings){width:100%;max-width:min(100%,620px);margin-inline:auto}
 #side .turn{justify-content:center;align-self:start}
 .dice-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
 .btn-stack{display:flex;flex-direction:column;gap:clamp(6px,1.1dvh,12px);align-self:end}
+#side{--k:1}
+#side .card{border-radius:calc(20px * var(--k));padding:calc(15px * var(--k)) calc(18px * var(--k))}
+#side .card:first-child{gap:calc(14px * var(--k))}
+#side .turn{gap:calc(14px * var(--k))}
+#side .turn .face{width:calc(92px * var(--k));border-width:calc(5px * var(--k));font-size:calc(44px * var(--k))}
+#side .turn .who-name{font-size:calc(26px * var(--k))}
+#side .sum{font-size:calc(34px * var(--k));margin-top:calc(20px * var(--k))}
+#side .btn{border-radius:calc(16px * var(--k));padding:calc(15px * var(--k));font-size:calc(22px * var(--k))}
+#side .btn.primary{font-size:calc(26px * var(--k))}
+#side .btn-stack{gap:calc(10px * var(--k))}
+#side .standings{gap:calc(8px * var(--k));font-size:calc(19px * var(--k))}
+#side .standings .dot{width:calc(15px * var(--k))}
 .card{width:100%;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:clamp(12px,2.2dvh,22px);padding:clamp(9px,1.7dvh,18px) clamp(11px,1.9dvh,20px)}
 .turn{display:flex;align-items:center;gap:clamp(8px,1.5dvh,16px);min-width:0}
 .turn .face{flex:0 1 auto;width:clamp(48px,9dvh,96px);max-width:36%;border-width:clamp(3px,.6dvh,6px);font-size:clamp(24px,4.4dvh,46px)}
 .turn .who-name{font-size:clamp(16px,2.7dvh,28px);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .turn .face.active{box-shadow:0 0 0 5px #fff,0 0 0 10px color-mix(in srgb,var(--pc) 55%,transparent);animation:bump 1s ease-in-out infinite}
 @keyframes bump{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.dice-row{display:flex;flex-wrap:wrap;gap:clamp(10px,1.4vw,20px);justify-content:center;align-items:center;min-height:clamp(120px,max(15vw,27dvh),312px);margin:0}
-.die{width:clamp(120px,max(15vw,27dvh),312px);aspect-ratio:1;border-radius:12px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #0000001a;display:block}
+.dice-row{display:flex;flex-wrap:wrap;gap:clamp(10px,1.4vw,20px);justify-content:center;align-items:center;min-height:var(--die,160px);margin:0}
+.die{width:var(--die,160px);aspect-ratio:1;border-radius:12px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #0000001a;display:block}
 .die svg{width:100%;height:100%;display:block}
 .die.rolling{animation:shake .12s linear infinite}
 @keyframes shake{0%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}100%{transform:rotate(-7deg)}}
@@ -167,6 +183,7 @@ button{cursor:pointer}
 
 @media (max-width:860px){
  #play{flex-direction:column;padding-top:58px}
+ #splitter{display:none}
  #board-area{flex:1 1 auto;min-height:0}
  #side{flex:0 0 auto;width:100%;height:auto;max-height:38dvh;flex-direction:row;flex-wrap:wrap;overflow:visible}
  #side .card{flex:1;min-width:150px;width:auto}
@@ -203,6 +220,7 @@ button{cursor:pointer}
     <div id="tokens"></div>
    </div>
   </div>
+  <div id="splitter" role="separator" aria-orientation="vertical" tabindex="0" aria-label="拖曳調整卡片寬度" title="左右拖曳調整寬度，雙擊恢復自動"></div>
   <div id="side">
    <div class="card">
     <div class="turn"><div class="face active" id="turn-face"></div><div class="who-name" id="turn-name"></div></div>
@@ -303,7 +321,7 @@ const TEACHER_AVATAR='../shared/teacher.webp';
 // Player 1 is the student (stars go to the site); player 2 is the teacher; anyone else is a guest.
 function playerDefault(i){if(i===1)return {name:'Ms.Coco',emoji:'🐼',avatar:TEACHER_AVATAR,student:false};
  return {name:i===0?(site.name||'玩家 1'):'玩家 '+(i+1),emoji:EMOJIS[i%EMOJIS.length],avatar:i===0?(site.avatar||null):null,student:i===0}}
-const DEFAULTS={size:8,dice:1,ladders:4,snakes:4,weights:[...DEFAULT_W],endMode:'first',zoomOnStop:true,starsFirst:3,starsSecond:1,
+const DEFAULTS={size:8,dice:1,ladders:4,snakes:4,weights:[...DEFAULT_W],endMode:'first',zoomOnStop:true,starsFirst:3,starsSecond:1,sideWidth:null,
  players:[{name:'玩家 1',emoji:'🦊',avatar:null,student:true},{name:'Ms.Coco',emoji:'🐼',avatar:TEACHER_AVATAR,student:false}]};
 
 let settings=load(),contents=[],game=null,undoStack=[],busy=false,db=null,site={name:'',avatar:null};
@@ -321,6 +339,8 @@ function sane(raw){const out={};
  if(typeof raw.zoomOnStop==='boolean')out.zoomOnStop=raw.zoomOnStop;
  if(int(raw.starsFirst,0,50)!==undefined)out.starsFirst=raw.starsFirst;
  if(int(raw.starsSecond,0,50)!==undefined)out.starsSecond=raw.starsSecond;
+ if(Number.isFinite(raw.sideWidth)&&raw.sideWidth>=200&&raw.sideWidth<=1400)out.sideWidth=Math.round(raw.sideWidth);
+ if(raw.sideWidth===null)out.sideWidth=null;
  if(Array.isArray(raw.players)&&raw.players.length>=1){out.players=raw.players.slice(0,4).map((p,i)=>({
   name:typeof p?.name==='string'&&p.name.trim()?p.name.slice(0,12):'玩家 '+(i+1),
   emoji:typeof p?.emoji==='string'&&p.emoji?p.emoji.slice(0,4):EMOJIS[i%EMOJIS.length],
@@ -438,12 +458,21 @@ function fitBoard(){const play=$('#play'),area=$('#board-area'),side=$('#side');
  const cs=getComputedStyle(play),column=cs.flexDirection==='column';
  let w,h;
  if(column){w=area.clientWidth;h=area.clientHeight}
- else{const gap=parseFloat(cs.columnGap)||0,minSide=220;
-  w=play.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-minSide-gap;
+ else{const gap=parseFloat(cs.columnGap)||0,handle=$('#splitter').offsetWidth||0,minSide=220;
+  const avail=play.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-gap*2-handle;
+  const manual=Number.isFinite(settings.sideWidth)?Math.min(Math.max(settings.sideWidth,minSide),Math.max(minSide,avail-200)):null;
+  side.style.flex=manual?'0 0 '+manual+'px':'';
+  w=avail-(manual??minSide);
   h=play.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)}
  if(!(w>0)||!(h>0))return;
  const px=Math.max(160,Math.floor(Math.min(w,h)));
  play.style.setProperty('--board',px+'px');
+ const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
+ if(!column){const sideW=Math.max(200,play.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-(parseFloat(cs.columnGap)||0)*2-($('#splitter').offsetWidth||0)-px);
+  side.style.setProperty('--k',clamp(Math.min(px/860,sideW/620),.5,1.5).toFixed(3));
+  side.style.setProperty('--die',Math.round(clamp(Math.min(sideW*.46,px*.3),72,312))+'px')}
+ else{side.style.setProperty('--k',clamp(area.clientWidth/900,.5,1).toFixed(3));
+  side.style.setProperty('--die',Math.round(clamp(area.clientWidth*.22,64,110))+'px')}
  const board=$('#board');board.style.width=px+'px';board.style.setProperty('--cell',(px/settings.size)+'px');
  $('#tokens').style.setProperty('--tk',(px/settings.size*.62)+'px')}
 function renderAll(){renderGrid();renderOverlay();renderTokens();renderSide();renderUndo();fitBoard()}
@@ -693,6 +722,17 @@ document.addEventListener('change',async e=>{
   for(const f of files){try{draft.contents.push({id:newId(),type:'image',data:await shrink(f,800)});added++}catch{failed++}}
   renderContentList();$('#settings-note').textContent='已加入 '+added+' 張圖片'+(failed?`（${failed} 個檔案無法使用）`:'')+'。'}
  if(e.target.id==='config-file'){const f=e.target.files[0];e.target.value='';if(f)importConfig(f)}});
+{const sp=$('#splitter'),play=$('#play');let dragId=null;
+ const widthAt=x=>{const cs=getComputedStyle(play);return play.getBoundingClientRect().right-parseFloat(cs.paddingRight)-x-sp.offsetWidth/2};
+ sp.addEventListener('pointerdown',e=>{if(getComputedStyle(play).flexDirection==='column')return;dragId=e.pointerId;sp.setPointerCapture(e.pointerId);sp.classList.add('dragging');e.preventDefault()});
+ sp.addEventListener('pointermove',e=>{if(e.pointerId!==dragId)return;settings.sideWidth=Math.round(widthAt(e.clientX));fitBoard()});
+ const stop=e=>{if(e.pointerId!==dragId)return;dragId=null;sp.classList.remove('dragging');save()};
+ sp.addEventListener('pointerup',stop);sp.addEventListener('pointercancel',stop);
+ sp.addEventListener('dblclick',()=>{settings.sideWidth=null;fitBoard();save();toast('卡片寬度已恢復自動')});
+ sp.addEventListener('keydown',e=>{const step=e.shiftKey?60:20;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const cur=Number.isFinite(settings.sideWidth)?settings.sideWidth:$('#side').getBoundingClientRect().width;
+   settings.sideWidth=Math.round(cur+(e.key==='ArrowLeft'?step:-step));fitBoard();save()}
+  if(e.key==='Home'){e.preventDefault();settings.sideWidth=null;fitBoard();save()}})}
 new ResizeObserver(()=>fitBoard()).observe($('#play'));
 window.addEventListener('resize',fitBoard);
 
