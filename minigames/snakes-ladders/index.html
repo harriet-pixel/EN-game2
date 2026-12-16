@@ -99,7 +99,9 @@ button{cursor:pointer}
 #win h2{margin:0;align-self:start;font-size:clamp(30px,7vh,56px)}
 #win .btns{display:flex;gap:clamp(12px,2vw,26px);flex-wrap:wrap;justify-content:center;align-self:end}
 #win h2{font-size:clamp(32px,7.5dvh,64px)}
-#win-roster{gap:clamp(30px,7dvh,120px);align-items:center;justify-content:center;flex-wrap:wrap;align-self:center}
+#win-roster{gap:clamp(10px,1.6vw,30px);align-items:flex-end;justify-content:center;flex-wrap:wrap;align-self:end;width:100%}
+#win .who{justify-content:flex-end;gap:clamp(4px,1dvh,10px)}
+#win .podium{align-self:stretch;min-width:clamp(96px,13vw,200px);height:var(--ph,60px);margin-top:clamp(6px,1.4dvh,16px);border-radius:14px 14px 0 0;display:grid;place-items:center;font-size:clamp(20px,3.4dvh,40px);font-weight:700;color:#141414;background:var(--pod,#FFE9B8);box-shadow:inset 0 -6px 0 #0000000f}
 #win-roster .face{width:clamp(88px,17dvh,190px);border-width:clamp(5px,1dvh,10px);font-size:clamp(42px,8.5dvh,96px)}
 #win-roster .nm{font-size:clamp(17px,2.9dvh,32px);padding:clamp(3px,.7dvh,8px) clamp(12px,2dvh,24px);max-width:11em}
 #win .who .medal{font-size:clamp(36px,6.5dvh,86px);line-height:1;margin-bottom:clamp(2px,.6dvh,8px)}
@@ -111,7 +113,7 @@ button{cursor:pointer}
 @keyframes fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 #toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:12px 24px;border-radius:999px;background:#fff;border:2px solid var(--line);color:#141414;font-weight:600;font-size:17px;box-shadow:0 6px 18px #0000001f;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
-#win:not([hidden]) ~ #toast{bottom:clamp(104px,15dvh,190px)}
+#win:not([hidden]) ~ #toast{bottom:auto;top:clamp(130px,17dvh,210px)}
 
 /* ---------- settings ---------- */
 #settings-overlay{position:absolute;inset:0;z-index:60;background:#1414144d;display:flex;justify-content:center;padding:18px;overflow:auto}
@@ -289,6 +291,9 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)');
 const TEACHER_AVATAR='../shared/teacher.webp';
+// Player 1 is the student (stars go to the site); player 2 is the teacher; anyone else is a guest.
+function playerDefault(i){if(i===1)return {name:'Ms.Coco',emoji:'🐼',avatar:TEACHER_AVATAR,student:false};
+ return {name:i===0?(site.name||'玩家 1'):'玩家 '+(i+1),emoji:EMOJIS[i%EMOJIS.length],avatar:i===0?(site.avatar||null):null,student:i===0}}
 const DEFAULTS={size:8,dice:1,ladders:4,snakes:4,weights:[...DEFAULT_W],endMode:'first',zoomOnStop:true,starsFirst:3,starsSecond:1,
  players:[{name:'玩家 1',emoji:'🦊',avatar:null,student:true},{name:'Ms.Coco',emoji:'🐼',avatar:TEACHER_AVATAR,student:false}]};
 
@@ -311,7 +316,7 @@ function sane(raw){const out={};
   name:typeof p?.name==='string'&&p.name.trim()?p.name.slice(0,12):'玩家 '+(i+1),
   emoji:typeof p?.emoji==='string'&&p.emoji?p.emoji.slice(0,4):EMOJIS[i%EMOJIS.length],
   avatar:typeof p?.avatar==='string'&&(p.avatar.startsWith('data:image/')||p.avatar===TEACHER_AVATAR)?p.avatar:null,
-  student:p?.student!==false}))}
+  student:typeof p?.student==='boolean'?p.student:i===0}))}
  return out}
 function save(){if(store.set(SKEY,JSON.stringify(settings)))return 'ok';const lite=clone(settings);lite.players.forEach(p=>p.avatar=null);return store.set(SKEY,JSON.stringify(lite))?'no-avatar':'fail'}
 const color=i=>COLORS[i%COLORS.length];
@@ -488,13 +493,18 @@ function confetti(){if(reduceMotion.matches)return;const fx=$('#fx'),frag=docume
   b.style.setProperty('--r',(Math.random()*1080-540).toFixed(0)+'deg');b.style.setProperty('--t',(2.2+Math.random()*1.8).toFixed(2)+'s');
   b.style.animationDelay=(Math.random()*.9).toFixed(2)+'s';b.addEventListener('animationend',()=>b.remove());frag.append(b)}
  fx.append(frag)}
+const PODIUM=[{h:1,c:'#FFD879'},{h:.7,c:'#E4E4EA'},{h:.48,c:'#F0C08A'},{h:.32,c:'#F6E6EE'}];
+function podiumOrder(n){const o=[];if(n>1)o.push(1);o.push(0);for(let r=2;r<n;r++)o.push(r);return o}
 function showWin(){const order=ranking(),champ=settings.players[order[0]];
  $('#win-text').textContent=settings.endMode==='first'?'🏆 '+(champ?.name||'')+' 抵達終點！':'🏆 全員都抵達終點了！';
- $('#win-roster').replaceChildren(...order.map((i,rank)=>{const el=whoEl(settings.players[i],i);
-  const medal=['🥇','🥈','🥉'][rank]||'';const stars=starsFor(rank);
+ const cards=order.map((i,rank)=>{const el=whoEl(settings.players[i],i);
+  const medal=['🥇','🥈','🥉'][rank]||'';const stars=starsFor(rank);const pod=PODIUM[Math.min(rank,PODIUM.length-1)];
   el.prepend(Object.assign(document.createElement('div'),{className:'medal',textContent:medal||'第 '+(rank+1)+' 名'}));
   if(stars)el.append(Object.assign(document.createElement('div'),{className:'stars',textContent:'⭐ +'+stars}));
-  return el}));
+  el.style.setProperty('--ph','calc(clamp(56px,13dvh,160px) * '+pod.h+')');el.style.setProperty('--pod',pod.c);
+  el.append(Object.assign(document.createElement('div'),{className:'podium',textContent:rank+1}));
+  return el});
+ $('#win-roster').replaceChildren(...podiumOrder(cards.length).map(r=>cards[r]));
  $('#win').hidden=false;sfx.win();confetti();payStars(order)}
 async function payStars(order){if(!game||game.paid)return;game.paid=true;persist();
  let total=0;for(let rank=0;rank<order.length;rank++){const i=order[rank],p=settings.players[i],stars=starsFor(rank);
@@ -543,7 +553,7 @@ function renderWeightPreview(){const w=readWeights();const total=w.reduce((a,b)=
  $('#weight-preview').replaceChildren(...w.map(v=>{const n=Number.isFinite(v)&&v>0?v:0;
   return Object.assign(document.createElement('div'),{textContent:total>0?(n/total*100).toFixed(1)+'%':'—'})}))}
 function renderPlayersEdit(){const n=Math.min(4,Math.max(1,Number($('#set-count').value)||1));
- while(draft.settings.players.length<n)draft.settings.players.push({name:'玩家 '+(draft.settings.players.length+1),emoji:EMOJIS[draft.settings.players.length%EMOJIS.length],avatar:null,student:true});
+ while(draft.settings.players.length<n)draft.settings.players.push(playerDefault(draft.settings.players.length));
  const box=$('#players-edit');box.replaceChildren();
  draft.settings.players.slice(0,n).forEach((p,i)=>{const card=document.createElement('div');card.className='pcard';card.style.setProperty('--pc',color(i));
   const face=document.createElement('div');face.className='face';faceStyle(face,p,i);
@@ -554,7 +564,9 @@ function renderPlayersEdit(){const n=Math.min(4,Math.max(1,Number($('#set-count'
   const row=document.createElement('div');row.className='row';row.style.marginTop='8px';
   const up=document.createElement('button');up.type='button';up.className='small';up.textContent='上傳照片';up.onclick=()=>{avatarTarget=i;$('#avatar-file').click()};
   const rm=document.createElement('button');rm.type='button';rm.className='small';rm.textContent='改用圖示';rm.onclick=()=>{p.avatar=null;faceStyle(face,p,i)};
-  row.append(up,rm);
+  const def=document.createElement('button');def.type='button';def.className='small';def.textContent='恢復預設';def.title='把這位玩家的名稱、圖示與星星設定改回預設';
+  def.onclick=()=>{Object.assign(p,playerDefault(i));renderPlayersEdit();$('#settings-note').textContent='玩家 '+(i+1)+' 已恢復預設，按「套用」後生效。'};
+  row.append(up,rm,def);
   const emo=document.createElement('div');emo.className='emoji-row';
   EMOJIS.forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.setAttribute('aria-pressed',String(!p.avatar&&p.emoji===e));
    b.onclick=()=>{p.emoji=e;p.avatar=null;faceStyle(face,p,i);[...emo.children].forEach(x=>x.setAttribute('aria-pressed',String(x.textContent===e)))};emo.append(b)});
@@ -660,7 +672,7 @@ window.addEventListener('resize',fitBoard);
 /* ---------- init ---------- */
 (async()=>{renderMute();
  for(const w of [window.parent,window.opener]){try{if(w&&w!==window&&w.mosslight?.getPlayer){const p=await w.mosslight.getPlayer();site={name:p?.name||'',avatar:p?.avatar||null};break}}catch{}}
- if(!store.get(SKEY)){if(site.name)settings.players[0].name=site.name.slice(0,12);if(site.avatar)settings.players[0].avatar=site.avatar}
+ if(!store.get(SKEY))settings.players[0]=playerDefault(0);
  await loadContents();
  renderRoster();
  if(restore()){show('play');renderAll();if(finished())showWin()}else show('start')})();
