@@ -64,21 +64,23 @@ button{cursor:pointer}
 @keyframes hop{50%{transform:translateY(-28%) scale(1.12)}}
 
 #side{flex:1 1 auto;align-self:center;height:var(--board,100%);display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto}
-#side .card:first-child{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
-#side .card > :where(.turn,.dice-row,.sum,.btn,.standings){max-width:min(100%,620px);margin-inline:auto}
-#side .turn{justify-content:center}
+#side .card:first-child{flex:1 1 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.6dvh,18px);justify-items:center}
+#side .card > :where(.turn,.dice-wrap,.btn-stack,.standings){width:100%;max-width:min(100%,620px);margin-inline:auto}
+#side .turn{justify-content:center;align-self:start}
+.dice-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.btn-stack{display:flex;flex-direction:column;gap:clamp(6px,1.1dvh,12px);align-self:end}
 .card{width:100%;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:clamp(12px,2.2dvh,22px);padding:clamp(9px,1.7dvh,18px) clamp(11px,1.9dvh,20px)}
 .turn{display:flex;align-items:center;gap:clamp(8px,1.5dvh,16px);min-width:0}
 .turn .face{flex:0 1 auto;width:clamp(48px,9dvh,96px);max-width:36%;border-width:clamp(3px,.6dvh,6px);font-size:clamp(24px,4.4dvh,46px)}
 .turn .who-name{font-size:clamp(16px,2.7dvh,28px);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .turn .face.active{box-shadow:0 0 0 5px #fff,0 0 0 10px color-mix(in srgb,var(--pc) 55%,transparent);animation:bump 1s ease-in-out infinite}
 @keyframes bump{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.dice-row{display:flex;flex-wrap:wrap;gap:clamp(10px,1.4vw,20px);justify-content:center;align-items:center;min-height:clamp(100px,max(11vw,20dvh),220px);margin:clamp(8px,1.6dvh,18px) 0 4px}
-.die{width:clamp(90px,max(11vw,20dvh),208px);aspect-ratio:1;border-radius:12px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #0000001a;display:block}
+.dice-row{display:flex;flex-wrap:wrap;gap:clamp(10px,1.4vw,20px);justify-content:center;align-items:center;min-height:clamp(120px,max(15vw,27dvh),312px);margin:0}
+.die{width:clamp(120px,max(15vw,27dvh),312px);aspect-ratio:1;border-radius:12px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #0000001a;display:block}
 .die svg{width:100%;height:100%;display:block}
 .die.rolling{animation:shake .12s linear infinite}
 @keyframes shake{0%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}100%{transform:rotate(-7deg)}}
-.sum{text-align:center;font-size:clamp(20px,max(2vw,3dvh),40px);font-weight:700;min-height:1.4em}
+.sum{text-align:center;font-size:clamp(20px,max(2vw,3dvh),40px);font-weight:700;min-height:1.4em;margin-top:clamp(10px,2.2dvh,26px)}
 .btn{width:100%;border:0;border-radius:clamp(10px,1.8dvh,18px);padding:clamp(9px,1.7dvh,18px);font-size:clamp(15px,2.4dvh,24px);font-weight:700;background:#FFF3C9;color:#141414;box-shadow:0 4px 0 #EBD48A}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #EBD48A}
 .btn.primary{background:linear-gradient(180deg,#FFA6C9,#F26C9C);color:#fff;box-shadow:0 5px 0 #CE4F7C;font-size:clamp(17px,2.9dvh,29px)}
@@ -204,10 +206,9 @@ button{cursor:pointer}
   <div id="side">
    <div class="card">
     <div class="turn"><div class="face active" id="turn-face"></div><div class="who-name" id="turn-name"></div></div>
-    <div class="dice-row" id="dice-row"></div>
-    <div class="sum" id="sum"></div>
-    <button type="button" class="btn primary lock-while-busy" id="roll">擲骰子 🎲</button>
-    <button type="button" class="btn lock-while-busy" id="next" style="margin-top:clamp(6px,1.1dvh,12px)">換下一位 ↻</button>
+    <div class="dice-wrap"><div class="dice-row" id="dice-row"></div><div class="sum" id="sum"></div></div>
+    <div class="btn-stack"><button type="button" class="btn primary lock-while-busy" id="roll">擲骰子 🎲</button>
+    <button type="button" class="btn lock-while-busy" id="next">換下一位 ↻</button></div>
    </div>
    <div class="card">
     <div class="standings" id="standings"></div>

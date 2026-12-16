@@ -416,7 +416,7 @@ function drawStrings(){const svg=$('#strings'),stage=$('#stage').getBoundingClie
 // ---------- screens ----------
 function show(phase){$('#start').hidden=phase!=='start';$('#play').hidden=phase!=='play';$('#landing').hidden=phase!=='landed';renderUndo();if(phase==='play')startFloat()}
 function goStart(openSettings){journey=null;undoStack=[];store.del(JOURNEY_KEY);applyColors();renderRiders();show('start');setSettingsOpen(!!openSettings)}
-function startJourney(mode){newJourney(mode);show('play');renderPlay();requestAnimationFrame(layout)}
+function startJourney(mode){newJourney(mode);autoAdvance();persist();show('play');renderPlay();requestAnimationFrame(layout)}
 
 // ---------- feedback ----------
 let toastTimer;function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
@@ -425,9 +425,10 @@ function burst(x,y,color){const fx=$('#fx'),host=$('#game').getBoundingClientRec
 function setLocked(v){locked=v;$('#app').classList.toggle('locked',v);renderUndo()}
 
 // ---------- actions ----------
+function autoAdvance(){if(!journey||journey.phase!=='play'||journey.selected)return;const next=journey.used.findIndex((u,i)=>i>0&&!u);if(next>0)journey.selected=next}
 function selectNumber(n){if(locked||journey.phase!=='play'||journey.used[n])return;journey.selected=journey.selected===n?null:n;persist();renderNumbers();renderRiders()}
 function popBalloon(i){if(locked||journey.phase!=='play'||journey.popped[i])return;
- if(!journey.selected&&journey.mode==='solo'){const next=journey.used.findIndex((u,i)=>i>0&&!u);if(next>0)journey.selected=next}
+ autoAdvance();
  if(!journey.selected){sfx.hint();toast('先選一個數字喔！🔢');const nb=$('#numbers');nb.classList.remove('nudge');void nb.offsetWidth;nb.classList.add('nudge');return}
  undoStack.push(clone(journey));
  const el=$('#balloons').children[i],r=el.getBoundingClientRect(),owner=ownerOf(journey.selected);
@@ -436,13 +437,13 @@ function popBalloon(i){if(locked||journey.phase!=='play'||journey.popped[i])retu
  const finished=poppedCount()===journey.count;if(finished){journey.phase='landed';journey.place=PLACES[Math.floor(Math.random()*PLACES.length)].id}
  persist();setLocked(true);sfx.pop();el.classList.add('popping');burst(r.left+r.width/2,r.top+r.height/2,COLORS[i%COLORS.length]);
  setTimeout(()=>{el.classList.remove('popping');el.classList.add('popped');drawStrings();renderNumbers();renderProgress();renderRiders();cheer()},280);
- setTimeout(()=>{if(finished)land();else setLocked(false)},finished?1300:900)}
+ setTimeout(()=>{if(finished)land();else{autoAdvance();persist();renderNumbers();renderRiders();setLocked(false)}},finished?1300:900)}
 function renderGacha(){const row=$('#gacha-row'),note=$('#gacha-note');const on=settings.gacha&&journey?.phase==='landed';row.hidden=!on||journey.card!=='none';
  note.textContent=!on?'':journey.card==='sent'?(siteApi()?'卡牌已送到網站，選一張翻開吧！':'卡牌已排隊，回到苔光之境網站就能翻牌。'):''}
 function land(){const place=PLACES.find(p=>p.id===journey.place)||PLACES[0];$('#scene').innerHTML=sceneSvg(place.id);$('#landed-text').textContent=`哇！我們降落在${place.name}了！`;renderGacha();$('#lander-riders').replaceChildren(...riderKeys().map(k=>{const r=riderEl(k,false);r.querySelector('.name').remove();return r}));$('#summary').replaceChildren(...riderKeys().map(k=>{const w=document.createElement('div');w.className='who';const av=document.createElement('div');av.className='avatar';av.style.setProperty('--pc',`var(--${k})`);av.style.borderColor=`var(--${k})`;av.style.backgroundImage=`url("${playerAvatar(k)}")`;w.append(av,document.createTextNode(`${playerName(k)}  答了 ${tally(k)} 題`+(k==='b'&&settings.stars>0?`・⭐ ${tally(k)*settings.stars}`:'')));return w}));
  const lander=$('#lander'),panel=$('.landed-panel');[lander,panel].forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''});
  show('landed');sfx.land();setTimeout(()=>setLocked(false),3000)}
-function undo(){if(locked||!undoStack.length)return;journey=undoStack.pop();persist();show('play');renderPlay();requestAnimationFrame(layout);toast('已回到上一步')}
+function undo(){if(locked||!undoStack.length)return;journey=undoStack.pop();autoAdvance();persist();show('play');renderPlay();requestAnimationFrame(layout);toast('已回到上一步')}
 function swap(){if(locked||journey.phase!=='play'||journey.mode==='solo')return;journey.swapped=!journey.swapped;persist();renderOwners();renderNumbers();renderRiders()}
 
 // ---------- landing scenes ----------
