@@ -1,5 +1,5 @@
 // Mini games page: lists games from minigames/games.json and plays one inside the page.
-export function createMinigamesUI({getState,applyReward}={}){
+export function createMinigamesUI({getState,applyReward,gemInfo}={}){
  const root=document.querySelector('#minigames'),Q=s=>root.querySelector(s),list=Q('#minigames-list'),player=Q('#minigames-player'),frame=Q('#minigames-frame');
  let games=null,loading=null;
  const safePath=p=>typeof p==='string'&&/^minigames\/[\w\-./]+\.html$/.test(p)&&!p.includes('..');
@@ -7,7 +7,7 @@ export function createMinigamesUI({getState,applyReward}={}){
  // (and a manual stamp) so a new deploy, or the reload button, always fetches the new version.
  const buildId=(()=>{for(const s of document.scripts){const m=/app\.([0-9a-f]{6,})\.js/.exec(s.src||'');if(m)return m[1]}return 'dev'})();
  let stamp='';try{stamp=new URL(location.href).searchParams.get('v')||''}catch{}
- const bust=url=>url+(url.includes('?')?'&':'?')+'v='+encodeURIComponent(buildId+(stamp?'-'+stamp:''));
+ const bust=(url,version)=>url+(url.includes('?')?'&':'?')+'v='+encodeURIComponent((version||buildId)+(stamp?'-'+stamp:''));
  const safeImage=p=>typeof p==='string'&&/^minigames\/[\w\-./]+\.(webp|png|jpg|jpeg|gif|svg)$/.test(p)&&!p.includes('..');
  function load(){if(games)return Promise.resolve(games);if(loading)return loading;loading=fetch(bust('minigames/games.json'),{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(data=>{games=(Array.isArray(data)?data:[]).filter(g=>g&&typeof g.title==='string'&&safePath(g.path));loading=null;return games});return loading}
  function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
@@ -15,7 +15,7 @@ export function createMinigamesUI({getState,applyReward}={}){
   for(const g of games){const card=el('button','minigames-card');card.type='button';
    const shot=el('span','minigames-shot');if(safeImage(g.preview)){const img=new Image();img.src=g.preview;img.alt='';img.loading='lazy';shot.append(img)}else shot.append(el('span','minigames-icon',g.icon||'🎮'));
    card.append(shot,el('strong','',g.title),el('small','',g.description||''));card.onclick=()=>play(g);list.append(card)}}
- function play(g){Q('#minigames-title').textContent=g.title;Q('#minigames-newtab').href=bust(g.path);frame.src=bust(g.path);list.hidden=true;Q('.minigames-heading').hidden=true;player.hidden=false;frame.focus()}
+ function play(g){Q('#minigames-title').textContent=g.title;Q('#minigames-newtab').href=bust(g.path,g.version);frame.src=bust(g.path,g.version);list.hidden=true;Q('.minigames-heading').hidden=true;player.hidden=false;frame.focus()}
  function back(){frame.src='about:blank';player.hidden=true;list.hidden=false;Q('.minigames-heading').hidden=false}
  Q('#minigames-back').onclick=back;
  // ----- backup: every game's saved records (localStorage keys and IndexedDB databases it declares) -----
@@ -50,7 +50,7 @@ export function createMinigamesUI({getState,applyReward}={}){
    const vx=Math.max(cx,r.left+ins[3]),vy=Math.max(cy,r.top+ins[0]),vr=Math.min(cx+cw,r.right-ins[1]),vb=Math.min(cy+ch,r.bottom-ins[2]);if(vr<=vx||vb<=vy)continue;
    const kx=img.naturalWidth/cw,ky=img.naturalHeight/ch;try{ctx.drawImage(img,(vx-cx)*kx,(vy-cy)*ky,(vr-vx)*kx,(vb-vy)*ky,(vx-box.left)*scale,(vy-box.top)*scale,(vr-vx)*scale,(vb-vy)*scale);drawn++}catch{}}
   if(!drawn)return null;try{return canvas.toDataURL('image/png')}catch{return null}}
- window.mosslight={async getPlayer(){const state=getState?.()||{};let avatar=typeof state.avatar==='string'&&state.avatar.startsWith('data:image/')?state.avatar:null;if(!avatar)avatar=await snapshot(document.querySelector('.site-sidebar .mini-avatar'));let cached=null;try{cached=JSON.parse(localStorage.getItem('mosslight-player')||'null')}catch{}if(!avatar&&cached?.avatar)avatar=cached.avatar;const player={name:typeof state.playerName==='string'?state.playerName:'',avatar};try{localStorage.setItem('mosslight-player',JSON.stringify(avatar&&avatar.length<600000?player:{name:player.name,avatar:cached?.avatar||null}))}catch{}return player},applyReward:r=>applyReward?applyReward(r):{ok:false}};
+ window.mosslight={async getPlayer(){const state=getState?.()||{};let avatar=typeof state.avatar==='string'&&state.avatar.startsWith('data:image/')?state.avatar:null;if(!avatar)avatar=await snapshot(document.querySelector('.site-sidebar .mini-avatar'));let cached=null;try{cached=JSON.parse(localStorage.getItem('mosslight-player')||'null')}catch{}if(!avatar&&cached?.avatar)avatar=cached.avatar;const player={name:typeof state.playerName==='string'?state.playerName:'',avatar};try{localStorage.setItem('mosslight-player',JSON.stringify(avatar&&avatar.length<600000?player:{name:player.name,avatar:cached?.avatar||null}))}catch{}return player},applyReward:r=>applyReward?applyReward(r):{ok:false},gemInfo:id=>gemInfo?gemInfo(id):null};
  // Keep a copy of the player for games opened in their own window.
  setTimeout(()=>window.mosslight.getPlayer().catch(()=>{}),1500);
  return {enter(){load().then(renderList)},leave(){back()}};

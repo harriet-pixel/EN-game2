@@ -2,7 +2,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {exportDefaultImages} from './scripts/export-default-images.mjs';
 import {zipDirectory} from './scripts/zip-directory.mjs';
-import {mkdir,mkdtemp,copyFile,readFile,writeFile,rm,cp} from 'node:fs/promises';
+import {mkdir,mkdtemp,copyFile,readFile,writeFile,rm,cp,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 await rm('dist',{recursive:true,force:true});await mkdir('dist/assets',{recursive:true});
 const libraryCore=(await readFile('library-core.js','utf8')).replace(/^export /gm,'');
@@ -37,4 +37,18 @@ const imagePackage=await mkdtemp(join(tmpdir(),'mosslight-default-images-'));try
 await cp('assets/defaults','dist/assets/defaults',{recursive:true});await cp('minigames','dist/minigames',{recursive:true});await copyFile('default-state.json','dist/default-state.json');
 // Retire the separate experiment: its old URL opens the current production site.
 await mkdir('dist/fantasy-test',{recursive:true});await writeFile('dist/fantasy-test/index.html','<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../"><title>前往正式版</title><a href="../">開啟最新正式版</a></html>');
+// Stamp every mini game with a hash of its own files, so a change to a game
+// busts the browser cache even when the site bundle itself is unchanged.
+const gamesFile='dist/minigames/games.json';
+const gameList=JSON.parse(await readFile(gamesFile,'utf8'));
+const filesUnder=async dir=>(await readdir(dir,{recursive:true,withFileTypes:true})).filter(e=>e.isFile()).map(e=>join(e.parentPath||e.path,e.name)).sort();
+const sharedFiles=await filesUnder('minigames/shared');
+for(const game of gameList){
+ if(typeof game.path!=='string')continue;
+ const dir=game.path.slice(0,game.path.lastIndexOf('/'));
+ const digest=createHash('sha256');
+ for(const file of [...await filesUnder(dir),...sharedFiles]){digest.update(file);digest.update(await readFile(file))}
+ game.version=digest.digest('hex').slice(0,12);
+}
+await writeFile(gamesFile,JSON.stringify(gameList,null,2));
 console.log('Built current production site:',hash);
