@@ -30,5 +30,21 @@
         "snakes-ladders"
       ]
     }
+  },
+  {
+    "id": "gem-dig",
+    "title": "挖寶石",
+    "description": "唸完一格就挖開它，裡面可能藏著寶石、星星，也可能什麼都沒有。",
+    "icon": "⛏️",
+    "preview": "minigames/gem-dig/preview.webp",
+    "path": "minigames/gem-dig/index.html",
+    "storage": {
+      "localStorage": [
+        "gem-dig-"
+      ],
+      "indexedDB": [
+        "gem-dig"
+      ]
+    }
   }
 ]

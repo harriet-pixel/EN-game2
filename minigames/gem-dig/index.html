@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>挖寶石</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+:root{--ink:#2A2320;--sand1:#FFF8EC;--sand2:#FFE9C9;--dirt:#B9814A;--dirt2:#8E5F33;--gold:#FFC44D;--gem:#5BC8FF;--pink:#FF7FB0;--panel:#fffffff2;--font:'Fredoka','Arial Rounded MT Bold','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:var(--font);color:var(--ink);background:linear-gradient(180deg,var(--sand1),var(--sand2));user-select:none;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+#app{position:relative;display:flex;flex-direction:column;width:100%;height:100%}
+
+/* top bar */
+.topbar{position:relative;z-index:35;display:flex;align-items:center;gap:10px;padding:10px 14px 0;flex:none}
+.toolbar{display:flex;gap:8px}
+.tool{width:46px;height:46px;border:0;border-radius:14px;background:#ffffffcc;font-size:22px;box-shadow:0 3px 0 #0000001a}
+.tool:hover{background:#fff}
+.tool:disabled{opacity:.3;cursor:default}
+.tool[aria-pressed="true"]{background:var(--gold)}
+#hud{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:flex;align-items:center;gap:6px;padding:7px 16px;border-radius:999px;background:#ffffffd9;font-weight:700;font-size:clamp(15px,2.2vh,20px);box-shadow:0 3px 0 #0000000f;white-space:nowrap}
+.pill b{font-size:1.15em}
+#set-name{max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+
+/* board */
+#board-wrap{position:relative;flex:1;min-height:0;padding:12px 14px 16px;display:flex;align-items:center;justify-content:center}
+#board{display:grid;gap:var(--gap,10px);justify-content:center;align-content:center}
+.cell{position:relative;width:var(--cw);height:var(--ch);border:0;padding:0;background:none;perspective:900px}
+.face{position:absolute;inset:0;border-radius:16px;display:grid;place-items:center;overflow:hidden;backface-visibility:hidden;transition:transform .42s cubic-bezier(.4,.1,.3,1)}
+.front{background:#fff;border:4px solid var(--dirt);box-shadow:0 4px 0 #00000018,inset 0 0 0 3px #fff}
+.back{transform:rotateY(180deg)}
+.cell.open .front{transform:rotateY(-180deg)}
+.cell.open .back{transform:rotateY(0)}
+.cell:not(.open):hover .front{filter:brightness(1.04);transform:translateY(-3px)}
+.cell:not(.open):active .front{transform:translateY(2px)}
+.cell.open{cursor:default}
+.cell .txt{position:absolute;inset:7% 6%;display:grid;place-items:center;overflow:hidden}
+.cell .t{max-width:100%;text-align:center;font-weight:600;line-height:1.2;overflow-wrap:break-word;word-break:break-word}
+.cell.no-anim .face{transition:none!important}
+.cell img{width:100%;height:100%;object-fit:contain;padding:5%}
+.cell .idx{position:absolute;top:4px;left:8px;font-size:12px;font-weight:700;color:#00000038}
+
+.back.empty{background:radial-gradient(ellipse at 50% 55%,#4A3526 0 42%,#7A5436 62%,var(--dirt) 100%);box-shadow:inset 0 6px 14px #00000055}
+.back.empty::after{content:'';position:absolute;left:50%;top:55%;width:46%;height:30%;transform:translate(-50%,-50%);border-radius:50%;background:#2C1D12;box-shadow:inset 0 4px 8px #0008}
+.back.star{background:radial-gradient(circle at 50% 42%,#FFF3C4 0 38%,var(--gold) 72%,#F0A024 100%);box-shadow:inset 0 0 0 4px #fff8}
+.back.gem{background:radial-gradient(circle at 50% 40%,#E8FAFF 0 34%,var(--gem) 70%,#2B9FD8 100%);box-shadow:inset 0 0 0 4px #fff8}
+.back .icon{font-size:calc(var(--ch) * .52);line-height:1;filter:drop-shadow(0 4px 6px #0003);animation:pops .5s cubic-bezier(.2,1.5,.4,1)}
+.back.gem .icon{animation:pops .5s cubic-bezier(.2,1.5,.4,1),float 2.4s ease-in-out .5s infinite alternate}
+.back .plus{position:absolute;bottom:4%;font-size:calc(var(--ch) * .17);font-weight:700;color:#5A3B14}
+@keyframes pops{0%{transform:scale(.2) rotate(-18deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-8%)}}
+.sparkle{position:absolute;font-size:calc(var(--ch) * .18);animation:tw 1.6s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:scale(1.15)}}
+
+/* screens */
+.screen{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:linear-gradient(180deg,#FFF8ECEE,#FFE9C9EE)}
+.screen h1{margin:0;font-size:clamp(36px,7vh,64px);text-shadow:0 4px 0 #fff}
+.screen p{margin:0;font-size:clamp(16px,2.6vh,22px);max-width:34em;line-height:1.6}
+.big{border:0;border-radius:999px;padding:15px 40px;font-size:clamp(22px,3.6vh,32px);font-weight:700;color:#fff;background:linear-gradient(180deg,#FFD47A,#FFA726);box-shadow:0 7px 0 #D07C12}
+.big:active{transform:translateY(4px);box-shadow:0 3px 0 #D07C12}
+.big.alt{background:linear-gradient(180deg,#9AD8FF,#4FB3EA);box-shadow:0 7px 0 #2A86B8}
+.big.alt:active{box-shadow:0 3px 0 #2A86B8}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#done .score{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;font-size:clamp(26px,5vh,46px);font-weight:700}
+#done .score div{display:flex;align-items:center;gap:10px;padding:10px 26px;border-radius:22px;background:#fff;box-shadow:0 5px 0 #00000014}
+
+/* dialogs */
+dialog{border:0;border-radius:26px;padding:0;max-width:min(720px,94vw);width:min(720px,94vw);max-height:90vh;background:var(--panel);color:var(--ink);box-shadow:0 20px 60px #0003}
+dialog::backdrop{background:#2A232066}
+.sheet{display:flex;flex-direction:column;max-height:90vh}
+.sheet header{display:flex;align-items:center;gap:10px;padding:18px 22px 10px;flex:none}
+.sheet header h2{margin:0;font-size:26px}
+.sheet .body{padding:4px 22px 18px;overflow:auto}
+.sheet footer{display:flex;gap:10px;justify-content:flex-end;padding:12px 22px 18px;flex:none;border-top:1px solid #0000000f}
+.x{margin-left:auto;width:40px;height:40px;border:0;border-radius:12px;background:#0000000a;font-size:20px}
+.btn{border:0;border-radius:14px;padding:11px 20px;font-size:17px;font-weight:600;background:#F0E4D2}
+.btn.primary{background:var(--gold)}
+.btn.ghost{background:#0000000a}
+.btn:disabled{opacity:.4;cursor:default}
+label.field{display:flex;flex-direction:column;gap:6px;font-size:16px;font-weight:600;margin:12px 0}
+label.check{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;margin:12px 0}
+input[type=number],input[type=text],select,textarea{font:inherit;font-size:17px;padding:10px 12px;border:2px solid #00000018;border-radius:12px;background:#fff;color:inherit;width:100%}
+textarea{min-height:140px;resize:vertical;line-height:1.5}
+.hint{font-size:15px;color:#00000099;line-height:1.6;margin:6px 0}
+.err{color:#C62828;font-weight:600;font-size:15px;margin:8px 0 0}
+.chance{display:flex;gap:12px;flex-wrap:wrap}
+.chance label{flex:1;min-width:150px}
+.setbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.setbar select{flex:1;min-width:160px;width:auto}
+#cell-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}
+.cchip{position:relative;border:2px solid #00000014;border-radius:14px;background:#fff;padding:8px;min-height:86px;display:grid;place-items:center;font-size:14px;font-weight:600;text-align:center;overflow:hidden;line-height:1.3}
+.cchip img{max-width:100%;max-height:68px;object-fit:contain}
+.cchip .del{position:absolute;top:2px;right:2px;width:24px;height:24px;border:0;border-radius:50%;background:#00000012;font-size:14px;line-height:1}
+.cchip .del:hover{background:#C6282822;color:#C62828}
+.drop{margin-top:12px;border:3px dashed #00000026;border-radius:18px;padding:18px;text-align:center;font-size:16px;color:#00000099}
+.drop.over{border-color:var(--gold);background:#FFC44D22}
+
+#fx{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.bit{position:absolute;width:var(--s);height:calc(var(--s)*.6);background:var(--c);border-radius:3px;animation:fly var(--t) cubic-bezier(.2,.8,.3,1) forwards}
+.bit.round{border-radius:50%;height:var(--s)}
+@keyframes fly{0%{transform:translate(-50%,-50%) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r));opacity:0}}
+#toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:13px 26px;border-radius:999px;background:#fff;font-size:clamp(17px,2.6vh,22px);font-weight:600;box-shadow:0 6px 20px #0002;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1}
+#cheer{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(44px,9vh,88px);font-weight:700;color:#FFB800;-webkit-text-stroke:3px #fff;paint-order:stroke fill;pointer-events:none;z-index:45;opacity:0;white-space:nowrap}
+#cheer.show{animation:cheer 1.2s ease-out}
+@keyframes cheer{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}70%{opacity:1;transform:translate(-50%,-56%) scale(1)}100%{opacity:0;transform:translate(-50%,-72%) scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="topbar">
+  <div class="toolbar">
+   <button class="tool" id="t-content" title="內容與題組" aria-label="內容與題組">📦</button>
+   <button class="tool" id="t-settings" title="老師設定" aria-label="老師設定">⚙</button>
+   <button class="tool" id="t-undo" title="返回上一步" aria-label="返回上一步">↶</button>
+   <button class="tool" id="t-restart" title="重新開始" aria-label="重新開始">↻</button>
+   <button class="tool" id="t-mute" title="音效開關" aria-label="音效開關">🔊</button>
+  </div>
+  <div id="hud">
+   <span class="pill" id="set-name">－</span>
+   <span class="pill">⛏ <b id="hud-dug">0</b> / <span id="hud-total">0</span></span>
+   <span class="pill">💎 <b id="hud-gems">0</b></span>
+   <span class="pill">⭐ <b id="hud-stars">0</b></span>
+  </div>
+ </div>
+ <div id="board-wrap"><div id="board"></div></div>
+
+ <div class="screen" id="start" hidden>
+  <div style="font-size:clamp(56px,12vh,110px)">⛏️💎</div>
+  <h1>挖寶石</h1>
+  <p id="start-text">先匯入圖片，或輸入單字、句子（一行一格），就會自動生成棋盤。<br>學生唸完一格，老師點下去看看挖到什麼！</p>
+  <div class="row">
+   <button class="big" id="start-import">📦 匯入內容</button>
+   <button class="big alt" id="start-play" hidden>開始挖！</button>
+  </div>
+ </div>
+
+ <div class="screen" id="done" hidden>
+  <h1>挖完囉！</h1>
+  <div class="score"><div>💎 <span id="done-gems">0</span></div><div>⭐ <span id="done-stars">0</span></div></div>
+  <p id="done-note"></p>
+  <div class="row">
+   <button class="big" id="done-again">再玩一次</button>
+   <button class="big alt" id="done-content">換題組</button>
+  </div>
+ </div>
+
+ <div id="fx"></div>
+ <div id="cheer"></div>
+ <div id="toast"></div>
+</div>
+
+<dialog id="dlg-content" aria-label="內容與題組">
+ <form method="dialog" class="sheet">
+  <header><h2>📦 內容與題組</h2><button class="x" value="close" aria-label="關閉">×</button></header>
+  <div class="body">
+   <p class="hint">每一張圖片算一格；文字每一行算一格。匯入後會依照內容數量自動生成棋盤。</p>
+   <div class="setbar">
+    <select id="set-select" aria-label="選擇題組"></select>
+    <button type="button" class="btn ghost" id="set-add">＋ 新題組</button>
+    <button type="button" class="btn ghost" id="set-rename">改名</button>
+    <button type="button" class="btn ghost" id="set-delete">刪除</button>
+   </div>
+   <div class="row" style="justify-content:flex-start">
+    <button type="button" class="btn primary" id="imp-images">🖼 匯入圖片</button>
+    <button type="button" class="btn" id="imp-folder">📁 匯入資料夾（每個子資料夾一組）</button>
+    <button type="button" class="btn" id="imp-txt">📄 匯入 .txt</button>
+   </div>
+   <label class="field">貼上單字或句子（一行一格）
+    <textarea id="text-input" placeholder="apple&#10;banana&#10;I like cats."></textarea>
+   </label>
+   <div class="row" style="justify-content:flex-start">
+    <button type="button" class="btn primary" id="text-add">加入這些格子</button>
+    <button type="button" class="btn ghost" id="text-replace">取代目前題組</button>
+   </div>
+   <div class="drop" id="drop">也可以把圖片或 .txt 直接拖曳到這裡</div>
+   <p class="hint" id="cell-count">目前 0 格</p>
+   <div id="cell-list"></div>
+   <div class="row" style="justify-content:flex-start;margin-top:12px">
+    <button type="button" class="btn ghost" id="cells-clear">清空這組的格子</button>
+    <button type="button" class="btn ghost" id="sets-clear">刪除全部題組</button>
+   </div>
+   <p class="err" id="content-err"></p>
+  </div>
+  <footer><button class="btn primary" value="close">完成</button></footer>
+ </form>
+</dialog>
+
+<dialog id="dlg-settings" aria-label="老師設定">
+ <form class="sheet" id="settings-form">
+  <header><h2>⚙ 老師設定</h2><button class="x" type="button" id="settings-close" aria-label="關閉">×</button></header>
+  <div class="body">
+   <p class="hint">每次挖開一格都會依機率抽一次。剩下的機率就是「沒有東西」。</p>
+   <div class="chance">
+    <label class="field">挖到寶石的機率 (%)<input id="s-gem" type="number" min="0" max="100" step="1" required></label>
+    <label class="field">挖到星星的機率 (%)<input id="s-star" type="number" min="0" max="100" step="1" required></label>
+    <label class="field">每次挖到的星星數<input id="s-stars" type="number" min="1" max="10" step="1" required></label>
+   </div>
+   <p class="hint" id="chance-preview"></p>
+   <label class="check"><input type="checkbox" id="s-send-stars">星星存進苔光之境網站</label>
+   <label class="check"><input type="checkbox" id="s-send-gems">寶石送進網站的星光寶石圖鑑</label>
+   <label class="check"><input type="checkbox" id="s-shuffle">每次開始時打亂格子順序</label>
+   <label class="check"><input type="checkbox" id="s-numbers">在格子上顯示編號</label>
+   <p class="err" id="settings-err"></p>
+  </div>
+  <footer><button class="btn ghost" type="button" id="settings-cancel">取消</button><button class="btn primary" type="submit">套用</button></footer>
+ </form>
+</dialog>
+
+<input id="file-images" type="file" accept="image/*" multiple hidden>
+<input id="file-folder" type="file" webkitdirectory directory multiple hidden>
+<input id="file-txt" type="file" accept="text/plain,.txt" multiple hidden>
+
+<dialog id="dlg-ask" aria-label="確認">
+ <form method="dialog" class="sheet">
+  <div class="body" style="padding-top:22px"><p id="ask-text" style="font-size:19px;font-weight:600;margin:0 0 4px"></p>
+   <label class="field" id="ask-field" hidden><input id="ask-input" type="text" maxlength="40"></label></div>
+  <footer><button class="btn ghost" value="no" type="submit">取消</button><button class="btn primary" value="yes" type="submit">確定</button></footer>
+ </form>
+</dialog>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
+const SET_KEY='gem-dig-settings',GAME_KEY='gem-dig-game',MUTE_KEY='gem-dig-muted';
+const DEFAULTS={gem:15,star:45,stars:1,sendStars:true,sendGems:true,shuffle:false,numbers:true};
+const MAX_CELLS=60;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function loadSettings(){const s=clone(DEFAULTS);try{const raw=JSON.parse(store.get(SET_KEY)||'null');if(raw&&typeof raw==='object'){
+ const num=(v,lo,hi)=>Number.isFinite(v)&&v>=lo&&v<=hi;
+ if(num(raw.gem,0,100))s.gem=Math.round(raw.gem);if(num(raw.star,0,100))s.star=Math.round(raw.star);
+ if(s.gem+s.star>100){s.gem=DEFAULTS.gem;s.star=DEFAULTS.star}
+ if(num(raw.stars,1,10))s.stars=Math.round(raw.stars);
+ for(const k of ['sendStars','sendGems','shuffle','numbers'])if(typeof raw[k]==='boolean')s[k]=raw[k]}}catch{}return s}
+let settings=loadSettings();
+let muted=store.get(MUTE_KEY)==='1';
+let content={sets:[],current:null,db:null};
+let game=null,undoStack=[],outbox=[],urls=[],flushing=false;
+
+/* ---------- audio ---------- */
+let ac=null;
+function audio(){if(muted)return null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch{return null}}
+function tone(ctx,{f,t=0,d=.2,type='sine',v=.2,f2}){const o=ctx.createOscillator(),g=ctx.createGain(),s=ctx.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.012);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ctx.destination);o.start(s);o.stop(s+d+.05)}
+function noise(ctx,{t=0,d=.15,v=.5,freq=900,q=.8}){const len=Math.max(1,Math.floor(ctx.sampleRate*d)),buf=ctx.createBuffer(1,len,ctx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(),s=ctx.currentTime+t;src.buffer=buf;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.value=v;src.connect(f).connect(g).connect(ctx.destination);src.start(s)}
+const sfx={
+ dig(){const c=audio();if(!c)return;noise(c,{d:.17,v:.42,freq:520,q:.7});tone(c,{f:150,f2:70,d:.16,type:'triangle',v:.16})},
+ gem(){const c=audio();if(!c)return;[1318.5,1568,2093,2637].forEach((f,i)=>tone(c,{f,t:i*.07,d:.38,type:'sine',v:.13}))},
+ star(){const c=audio();if(!c)return;[1046.5,1396.9].forEach((f,i)=>tone(c,{f,t:i*.09,d:.3,type:'triangle',v:.14}))},
+ miss(){const c=audio();if(!c)return;tone(c,{f:220,f2:150,d:.22,type:'sine',v:.1})},
+ win(){const c=audio();if(!c)return;[523.3,659.3,784,1046.5,1318.5].forEach((f,i)=>tone(c,{f,t:i*.11,d:.42,type:'triangle',v:.14}))},
+ click(){const c=audio();if(!c)return;tone(c,{f:660,d:.08,type:'square',v:.07})}
+};
+
+/* ---------- storage: content ---------- */
+const validCell=c=>c&&(c.type==='text'&&typeof c.text==='string'&&c.text.trim()||c.type==='image'&&c.blob instanceof Blob);
+function openDb(){return new Promise(res=>{try{const r=indexedDB.open('gem-dig',1);r.onupgradeneeded=()=>r.result.createObjectStore('content');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch{res(null)}})}
+function idbGet(key){return new Promise(res=>{try{const r=content.db.transaction('content').objectStore('content').get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>res(undefined)}catch{res(undefined)}})}
+async function saveContent(){if(!content.db)return;try{content.db.transaction('content','readwrite').objectStore('content').put({sets:content.sets,current:content.current},'sets')}catch{}}
+async function loadContent(){content.db=await openDb();if(!content.db)return;const data=await idbGet('sets');
+ if(data&&Array.isArray(data.sets)){content.sets=data.sets.filter(s=>s&&typeof s.id==='string'&&Array.isArray(s.cells)).map(s=>({id:s.id,name:String(s.name||'題組').slice(0,40),cells:s.cells.filter(validCell).slice(0,MAX_CELLS)}));
+  content.current=content.sets.some(s=>s.id===data.current)?data.current:(content.sets[0]?.id||null)}}
+const curSet=()=>content.sets.find(s=>s.id===content.current)||null;
+const curCells=()=>curSet()?.cells||[];
+function nextSetName(){let n=content.sets.length+1;while(content.sets.some(s=>s.name==='第 '+n+' 組'))n++;return '第 '+n+' 組'}
+function addSet(name){const s={id:newId(),name:String(name||nextSetName()).slice(0,40),cells:[]};content.sets.push(s);content.current=s.id;return s}
+
+/* ---------- game state ---------- */
+function newGame(){const cells=curCells();if(!cells.length){game=null;undoStack=[];persist();return}
+ const order=cells.map((_,i)=>i);if(settings.shuffle)shuffle(order);
+ game={id:newId(),setId:content.current,n:cells.length,order,states:Array(cells.length).fill('hidden'),tries:{},gems:0,stars:0};
+ undoStack=[];persist()}
+function persist(){store.set(GAME_KEY,JSON.stringify({game,undo:undoStack.slice(-40),outbox}))}
+function restore(){try{const raw=JSON.parse(store.get(GAME_KEY)||'null');if(!raw)return false;
+ if(Array.isArray(raw.outbox))outbox=raw.outbox.filter(o=>o&&typeof o.id==='string').slice(-200);
+ const g=raw.game;if(!g||typeof g!=='object')return false;
+ const set=content.sets.find(s=>s.id===g.setId);if(!set)return false;
+ if(!Array.isArray(g.order)||g.order.length!==set.cells.length)return false;
+ if(!g.order.every(i=>Number.isInteger(i)&&i>=0&&i<set.cells.length))return false;
+ if(!Array.isArray(g.states)||g.states.length!==g.order.length)return false;
+ if(!g.states.every(s=>['hidden','gem','star','empty'].includes(s)))return false;
+ g.n=g.order.length;g.tries=g.tries&&typeof g.tries==='object'?g.tries:{};
+ g.gems=Number.isInteger(g.gems)?g.gems:0;g.stars=Number.isInteger(g.stars)?g.stars:0;
+ g.id=typeof g.id==='string'?g.id:newId();
+ content.current=g.setId;game=g;undoStack=Array.isArray(raw.undo)?raw.undo:[];return true}catch{return false}}
+
+/* ---------- rewards ---------- */
+const HOLD=1500;
+function siteApi(){for(const w of [window.parent,window.opener]){try{if(w&&w!==window&&w.mosslight&&w.mosslight.applyReward)return w.mosslight}catch{}}return null}
+async function sendReward(r){const api=siteApi();if(api){try{return await api.applyReward(r)}catch{}}
+ try{const q=JSON.parse(store.get('mosslight-reward-queue')||'[]');const list=Array.isArray(q)?q:[];if(!list.some(x=>x.id===r.id))list.push(r);store.set('mosslight-reward-queue',JSON.stringify(list.slice(-500)))}catch{}
+ return {ok:true,queued:true,gem:r.gem?{queued:true}:null}}
+function queue(r){outbox.push({...r,at:Date.now(),retries:0});persist()}
+async function flush(){if(flushing)return;const now=Date.now();const e=outbox.find(o=>now-o.at>=HOLD);if(!e)return;flushing=true;
+ try{const res=await sendReward({id:e.id,source:'挖寶石',stars:e.stars,gem:!!e.gem});
+  const blocked=e.gem&&res&&res.ok&&!res.gem&&!res.duplicate;
+  if(blocked&&e.retries<12){e.retries++;e.id=e.id+'r';e.at=Date.now()+2000}
+  else{outbox=outbox.filter(o=>o!==e);if(e.gem&&res&&res.queued)toast('💎 寶石已記錄，回到苔光之境就看得到');}
+  persist()}catch{}finally{flushing=false}}
+setInterval(flush,700);
+window.addEventListener('pagehide',()=>{for(const e of outbox.slice())sendReward({id:e.id,source:'挖寶石',stars:e.stars,gem:!!e.gem})});
+
+/* ---------- effects ---------- */
+let toastTimer=null;
+function toast(text){const t=$('#toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
+let cheerTimer=null;
+function cheer(text){const c=$('#cheer');c.textContent=text;c.classList.remove('show');void c.offsetWidth;c.classList.add('show');clearTimeout(cheerTimer);cheerTimer=setTimeout(()=>c.classList.remove('show'),1300)}
+function centerOf(el){const a=el.getBoundingClientRect(),b=$('#app').getBoundingClientRect();return {x:a.left-b.left+a.width/2,y:a.top-b.top+a.height/2}}
+function spawn(x,y,n,colors,round){const fx=$('#fx');for(let i=0;i<n;i++){const b=document.createElement('i');b.className='bit'+(round?' round':'');const a=Math.random()*Math.PI*2,d=40+Math.random()*120;
+ b.style.cssText=`left:${x}px;top:${y}px;--s:${6+Math.random()*9}px;--c:${colors[i%colors.length]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-30}px;--r:${Math.round(Math.random()*720-360)}deg;--t:${(.7+Math.random()*.5).toFixed(2)}s`;
+ fx.append(b);setTimeout(()=>b.remove(),1300)}}
+function dust(el){const{x,y}=centerOf(el);spawn(x,y,12,['#C9A06A','#A87B49','#E4C79A'],true)}
+function burst(el,kind){const{x,y}=centerOf(el);spawn(x,y,kind==='gem'?22:16,kind==='gem'?['#5BC8FF','#B6ECFF','#FFFFFF','#2B9FD8']:['#FFC44D','#FFF3C4','#FFFFFF'],false)}
+function confetti(){const r=$('#app').getBoundingClientRect();const fx=$('#fx');
+ for(let i=0;i<140;i++){const b=document.createElement('i');b.className='bit'+(Math.random()<.3?' round':'');
+  b.style.cssText=`left:${Math.random()*r.width}px;top:-20px;--s:${7+Math.random()*10}px;--c:${['#FFC44D','#5BC8FF','#FF7FB0','#8BD17C','#C89BFF'][i%5]};--x:${Math.round(Math.random()*160-80)}px;--y:${r.height+60}px;--r:${Math.round(Math.random()*900-450)}deg;--t:${(1.4+Math.random()*1.2).toFixed(2)}s`;
+  fx.append(b);setTimeout(()=>b.remove(),2800)}}
+
+/* ---------- board ---------- */
+function paintBack(el,kind,instant){const back=el.querySelector('.back');back.className='face back '+kind;back.replaceChildren();
+ if(kind==='gem'){const i=document.createElement('span');i.className='icon';i.textContent='💎';back.append(i);
+  [['6%','9%'],['80%','14%'],['11%','74%'],['78%','72%']].forEach(([l,t],k)=>{const s=document.createElement('span');s.className='sparkle';s.style.left=l;s.style.top=t;s.style.animationDelay=(k*.32)+'s';s.textContent='✨';back.append(s)})}
+ else if(kind==='star'){const i=document.createElement('span');i.className='icon';i.textContent='⭐';back.append(i);
+  const p=document.createElement('span');p.className='plus';p.textContent='+'+settings.stars;back.append(p)}
+ if(instant){el.classList.add('no-anim','open');requestAnimationFrame(()=>el.classList.remove('no-anim'))}
+ else el.classList.add('open')}
+function buildBoard(){for(const u of urls)URL.revokeObjectURL(u);urls=[];
+ const b=$('#board');b.replaceChildren();if(!game){fitBoard();return}
+ const cells=curCells();
+ game.order.forEach((ci,pos)=>{const c=cells[ci];if(!c)return;
+  const el=document.createElement('button');el.className='cell';el.type='button';el.dataset.pos=pos;el.setAttribute('aria-label','第 '+(pos+1)+' 格');
+  const front=document.createElement('span');front.className='face front';
+  if(c.type==='image'){const u=URL.createObjectURL(c.blob);urls.push(u);const img=new Image();img.src=u;img.alt='';img.draggable=false;front.append(img)}
+  else{const wrap=document.createElement('span');wrap.className='txt';const t=document.createElement('span');t.className='t';t.textContent=c.text;wrap.append(t);front.append(wrap)}
+  if(settings.numbers){const n=document.createElement('span');n.className='idx';n.textContent=String(pos+1);front.append(n)}
+  const back=document.createElement('span');back.className='face back';
+  el.append(front,back);b.append(el);
+  if(game.states[pos]!=='hidden')paintBack(el,game.states[pos],true)});
+ fitBoard()}
+function fitBoard(){const wrap=$('#board-wrap'),b=$('#board');if(!game||!game.n)return;
+ const W=Math.max(80,wrap.clientWidth-28),H=Math.max(80,wrap.clientHeight-28),n=game.n;
+ const gap=Math.max(6,Math.min(14,Math.round(Math.min(W,H)/60))),AR=4/3;
+ let best={cols:1,w:0};
+ for(let cols=1;cols<=n;cols++){const rows=Math.ceil(n/cols),cw=(W-gap*(cols-1))/cols,ch=(H-gap*(rows-1))/rows;const w=Math.min(cw,ch*AR);if(w>best.w)best={cols,w}}
+ const w=Math.max(44,Math.floor(best.w)),h=Math.round(w/AR);
+ b.style.setProperty('--gap',gap+'px');b.style.setProperty('--cw',w+'px');b.style.setProperty('--ch',h+'px');
+ b.style.gridTemplateColumns='repeat('+best.cols+',var(--cw))';
+ fitTexts()}
+function fitTexts(){for(const wrap of $('#board').querySelectorAll('.txt')){const t=wrap.querySelector('.t');if(!t)continue;
+ const bw=wrap.clientWidth,bh=wrap.clientHeight;if(!bw||!bh)continue;
+ const len=Math.max(1,t.textContent.trim().length);
+ let f=Math.max(11,Math.min(bh*.5,Math.sqrt(bw*bh*.72/len)*1.2));
+ t.style.fontSize=f.toFixed(1)+'px';
+ let guard=0;while((t.scrollHeight>bh+1||t.scrollWidth>bw+1)&&f>9&&guard++<26){f*=.9;t.style.fontSize=f.toFixed(1)+'px'}}}
+let fitQueued=false;
+function queueFit(){if(fitQueued)return;fitQueued=true;requestAnimationFrame(()=>{fitQueued=false;fitBoard()})}
+window.addEventListener('resize',queueFit);
+
+/* ---------- play ---------- */
+function updateHud(){const n=game?game.n:0,dug=game?game.states.filter(s=>s!=='hidden').length:0;
+ $('#hud-total').textContent=n;$('#hud-dug').textContent=dug;
+ $('#hud-gems').textContent=game?game.gems:0;$('#hud-stars').textContent=game?game.stars:0;
+ $('#set-name').textContent=curSet()?curSet().name:'－';
+ $('#t-undo').disabled=!game||!undoStack.length;$('#t-restart').disabled=!game}
+function screens(){const has=curCells().length>0;
+ $('#start').hidden=has;$('#start-play').hidden=!has;
+ $('#start-text').innerHTML=has?'準備好了！共 '+curCells().length+' 格。<br>學生唸完一格，老師點下去看看挖到什麼。':'先匯入圖片，或輸入單字、句子（一行一格），就會自動生成棋盤。<br>學生唸完一格，老師點下去看看挖到什麼！';
+ if(has)$('#done').hidden=game?game.states.some(s=>s==='hidden'):true}
+function dig(pos){if(!game||game.states[pos]!=='hidden')return;
+ const el=$('#board').querySelector('.cell[data-pos="'+pos+'"]');if(!el)return;
+ undoStack.push({states:game.states.slice(),gems:game.gems,stars:game.stars});if(undoStack.length>40)undoStack.shift();
+ const roll=Math.random()*100,kind=roll<settings.gem?'gem':roll<settings.gem+settings.star?'star':'empty';
+ game.states[pos]=kind;const tries=game.tries[pos]=(game.tries[pos]||0)+1;
+ if(kind==='gem')game.gems++;else if(kind==='star')game.stars+=settings.stars;
+ paintBack(el,kind,false);dust(el);sfx.dig();
+ setTimeout(()=>{if(kind==='gem'){sfx.gem();burst(el,'gem');cheer('💎 挖到寶石！')}
+  else if(kind==='star'){sfx.star();burst(el,'star');cheer('⭐ +'+settings.stars)}
+  else sfx.miss()},230);
+ if(kind==='star'&&settings.sendStars&&settings.stars>0)queue({id:'gemdig:'+game.id+':'+pos+':'+tries,pos,stars:settings.stars,gem:false});
+ if(kind==='gem'&&settings.sendGems)queue({id:'gemdig-gem:'+game.id+':'+pos+':'+tries,pos,stars:0,gem:true});
+ updateHud();persist();
+ if(game.states.every(s=>s!=='hidden'))setTimeout(finish,950)}
+function finish(){if(!game)return;$('#done-gems').textContent=game.gems;$('#done-stars').textContent=game.stars;
+ $('#done-note').textContent=(settings.sendStars||settings.sendGems)?'獎勵已送回苔光之境網站。':'這一輪的獎勵沒有送回網站（可在設定中開啟）。';
+ $('#done').hidden=false;confetti();sfx.win()}
+function undo(){if(!game||!undoStack.length)return;const snap=undoStack.pop();
+ const reverted=[];game.states.forEach((k,i)=>{if(k!=='hidden'&&snap.states[i]==='hidden')reverted.push(i)});
+ if(reverted.length)outbox=outbox.filter(o=>!reverted.includes(o.pos)||o.retries>0);
+ game.states=snap.states;game.gems=snap.gems;game.stars=snap.stars;
+ $('#done').hidden=true;buildBoard();updateHud();persist();sfx.click()}
+$('#board').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)dig(Number(c.dataset.pos))});
+$('#t-undo').onclick=undo;
+$('#t-mute').onclick=()=>{muted=!muted;store.set(MUTE_KEY,muted?'1':'0');$('#t-mute').textContent=muted?'🔇':'🔊';$('#t-mute').setAttribute('aria-pressed',String(muted));if(!muted)sfx.click()};
+$('#t-restart').onclick=async()=>{if(!game)return;if(await ask('要重新開始嗎？這一盤已經挖開的格子會全部蓋回去。')){newGame();buildBoard();updateHud();$('#done').hidden=true;sfx.click()}};
+$('#done-again').onclick=()=>{newGame();buildBoard();updateHud();$('#done').hidden=true};
+$('#done-content').onclick=()=>{$('#done').hidden=true;openContent()};
+$('#start-play').onclick=()=>{audio();if(!game)newGame();buildBoard();updateHud();screens();$('#start').hidden=true};
+$('#start-import').onclick=()=>openContent();
+
+/* ---------- ask / prompt ---------- */
+function ask(text,initial){return new Promise(res=>{const d=$('#dlg-ask');$('#ask-text').textContent=text;
+ const needsText=typeof initial==='string';$('#ask-field').hidden=!needsText;$('#ask-input').value=needsText?initial:'';
+ d.returnValue='';d.showModal();if(needsText)setTimeout(()=>$('#ask-input').select(),30);
+ d.addEventListener('close',()=>{const yes=d.returnValue==='yes';res(needsText?(yes?$('#ask-input').value.trim():null):yes)},{once:true})})}
+
+/* ---------- content dialog ---------- */
+function openContent(){renderContent();$('#dlg-content').showModal()}
+$('#t-content').onclick=openContent;
+function renderSetSelect(){const sel=$('#set-select');sel.replaceChildren(...content.sets.map(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name+'（'+s.cells.length+' 格）';return o}));
+ if(!content.sets.length){const o=document.createElement('option');o.textContent='還沒有題組';sel.append(o)}
+ sel.value=content.current||'';sel.disabled=!content.sets.length;
+ $('#set-rename').disabled=$('#set-delete').disabled=$('#cells-clear').disabled=!curSet();
+ $('#sets-clear').disabled=!content.sets.length}
+let chipUrls=[];
+function renderContent(){renderSetSelect();for(const u of chipUrls)URL.revokeObjectURL(u);chipUrls=[];
+ const cells=curCells(),list=$('#cell-list');
+ $('#cell-count').textContent='目前 '+cells.length+' 格'+(cells.length>=MAX_CELLS?'（已達上限 '+MAX_CELLS+' 格）':'');
+ list.replaceChildren(...cells.map((c,i)=>{const d=document.createElement('div');d.className='cchip';
+  if(c.type==='image'){const u=URL.createObjectURL(c.blob);chipUrls.push(u);const img=new Image();img.src=u;img.alt=c.name||'';d.append(img)}
+  else d.textContent=c.text;
+  const del=document.createElement('button');del.type='button';del.className='del';del.textContent='×';del.title='刪除這一格';
+  del.onclick=async()=>{const s=curSet();if(!s)return;s.cells.splice(i,1);await saveContent();syncAfterContent()};
+  d.append(del);return d}))}
+function syncAfterContent(){newGame();buildBoard();updateHud();screens();renderContent()}
+$('#set-select').onchange=async e=>{content.current=e.target.value;await saveContent();syncAfterContent()};
+$('#set-add').onclick=async()=>{const name=await ask('新題組的名稱','');if(name===null)return;addSet(name||undefined);await saveContent();syncAfterContent()};
+$('#set-rename').onclick=async()=>{const s=curSet();if(!s)return;const name=await ask('題組名稱',s.name);if(!name)return;s.name=name.slice(0,40);await saveContent();syncAfterContent()};
+$('#set-delete').onclick=async()=>{const s=curSet();if(!s)return;if(!await ask('要刪除「'+s.name+'」嗎？裡面的 '+s.cells.length+' 格會一起刪除。'))return;
+ content.sets=content.sets.filter(x=>x.id!==s.id);content.current=content.sets[0]?.id||null;await saveContent();syncAfterContent()};
+$('#cells-clear').onclick=async()=>{const s=curSet();if(!s||!s.cells.length)return;if(!await ask('要清空「'+s.name+'」的全部 '+s.cells.length+' 格嗎？'))return;s.cells=[];await saveContent();syncAfterContent()};
+$('#sets-clear').onclick=async()=>{if(!content.sets.length)return;if(!await ask('要刪除全部 '+content.sets.length+' 個題組嗎？這個動作無法復原。'))return;
+ content.sets=[];content.current=null;await saveContent();syncAfterContent()};
+function setErr(msg){$('#content-err').textContent=msg||''}
+async function filesToCells(files){const out=[];let skipped=0;
+ const sorted=[...files].sort((a,b)=>(a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name,undefined,{numeric:true}));
+ for(const f of sorted){if(f.name.startsWith('.'))continue;
+  if(f.type.startsWith('image/')){if(f.size>25*1024*1024){skipped++;continue}out.push({type:'image',name:f.name,blob:f})}
+  else if(f.type==='text/plain'||/\.txt$/i.test(f.name)){try{const text=await f.text();const lines=text.replace(/\r\n?/g,'\n').split('\n').map(s=>s.trim()).filter(Boolean);
+   if(lines.length)for(const l of lines)out.push({type:'text',text:l.slice(0,200)});else skipped++}catch{skipped++}}
+  else skipped++}
+ return {cells:out,skipped}}
+function addCells(list){const s=curSet()||addSet();const room=MAX_CELLS-s.cells.length;const take=list.slice(0,Math.max(0,room));
+ s.cells=s.cells.concat(take);return {added:take.length,dropped:list.length-take.length,name:s.name}}
+async function importFiles(files){setErr('');const {cells,skipped}=await filesToCells(files);
+ if(!cells.length){setErr(skipped?'只能匯入圖片或 .txt 文字檔。':'沒有可匯入的檔案。');return}
+ const r=addCells(cells);await saveContent();syncAfterContent();
+ toast('已加入 '+r.added+' 格到「'+r.name+'」');
+ if(r.dropped||skipped)setErr((r.dropped?'超過 '+MAX_CELLS+' 格的 '+r.dropped+' 筆沒有加入。':'')+(skipped?' '+skipped+' 個檔案無法使用。':''))}
+async function importFolder(files){setErr('');const groups=new Map();
+ for(const f of files){const parts=(f.webkitRelativePath||f.name).split('/');const key=parts.length>2?parts[1]:(parts[0]||'題組');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(f)}
+ const names=[...groups.keys()].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));let made=0,first=null,skippedAll=0;
+ for(const name of names){const {cells,skipped}=await filesToCells(groups.get(name));skippedAll+=skipped;if(!cells.length)continue;
+  const s=addSet(name);s.cells=cells.slice(0,MAX_CELLS);made++;first=first||s}
+ if(!made){setErr('資料夾裡沒有圖片或 .txt 文字檔。');return}
+ content.current=first.id;await saveContent();syncAfterContent();toast('已匯入 '+made+' 個題組');
+ if(skippedAll)setErr(skippedAll+' 個檔案無法使用。')}
+$('#imp-images').onclick=()=>$('#file-images').click();
+$('#imp-folder').onclick=()=>$('#file-folder').click();
+$('#imp-txt').onclick=()=>$('#file-txt').click();
+$('#file-images').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(f.length)await importFiles(f)};
+$('#file-txt').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(f.length)await importFiles(f)};
+$('#file-folder').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(f.length)await importFolder(f)};
+const linesOf=()=>$('#text-input').value.replace(/\r\n?/g,'\n').split('\n').map(s=>s.trim()).filter(Boolean).map(t=>({type:'text',text:t.slice(0,200)}));
+$('#text-add').onclick=async()=>{setErr('');const list=linesOf();if(!list.length){setErr('請先輸入至少一行文字。');return}
+ const r=addCells(list);await saveContent();$('#text-input').value='';syncAfterContent();toast('已加入 '+r.added+' 格到「'+r.name+'」');
+ if(r.dropped)setErr('超過 '+MAX_CELLS+' 格的 '+r.dropped+' 筆沒有加入。')};
+$('#text-replace').onclick=async()=>{setErr('');const list=linesOf();if(!list.length){setErr('請先輸入至少一行文字。');return}
+ const s=curSet()||addSet();if(s.cells.length&&!await ask('要用這 '+list.length+' 行取代「'+s.name+'」目前的 '+s.cells.length+' 格嗎？'))return;
+ s.cells=list.slice(0,MAX_CELLS);await saveContent();$('#text-input').value='';syncAfterContent();toast('已取代為 '+s.cells.length+' 格')};
+const drop=$('#drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',async e=>{const f=[...(e.dataTransfer?.files||[])];if(f.length)await importFiles(f)});
+
+/* ---------- settings dialog ---------- */
+function chancePreview(){const g=Number($('#s-gem').value)||0,s=Number($('#s-star').value)||0;
+ $('#chance-preview').textContent='寶石 '+g+'% ・星星 '+s+'% ・沒有東西 '+Math.max(0,100-g-s)+'%'}
+function openSettings(){$('#s-gem').value=settings.gem;$('#s-star').value=settings.star;$('#s-stars').value=settings.stars;
+ $('#s-send-stars').checked=settings.sendStars;$('#s-send-gems').checked=settings.sendGems;
+ $('#s-shuffle').checked=settings.shuffle;$('#s-numbers').checked=settings.numbers;
+ $('#settings-err').textContent='';chancePreview();$('#dlg-settings').showModal()}
+$('#t-settings').onclick=openSettings;
+$('#settings-close').onclick=()=>$('#dlg-settings').close();
+$('#settings-cancel').onclick=()=>$('#dlg-settings').close();
+$('#s-gem').oninput=$('#s-star').oninput=chancePreview;
+$('#settings-form').addEventListener('submit',async e=>{e.preventDefault();
+ const g=Math.round(Number($('#s-gem').value)),s=Math.round(Number($('#s-star').value)),st=Math.round(Number($('#s-stars').value));
+ const bad=[];if(!Number.isFinite(g)||g<0||g>100)bad.push('寶石機率要在 0–100 之間');
+ if(!Number.isFinite(s)||s<0||s>100)bad.push('星星機率要在 0–100 之間');
+ if(Number.isFinite(g)&&Number.isFinite(s)&&g+s>100)bad.push('兩種機率加起來不能超過 100%');
+ if(!Number.isFinite(st)||st<1||st>10)bad.push('每次星星數要在 1–10 之間');
+ if(bad.length){$('#settings-err').textContent=bad.join('；');return}
+ const before=settings.numbers;
+ settings={gem:g,star:s,stars:st,sendStars:$('#s-send-stars').checked,sendGems:$('#s-send-gems').checked,shuffle:$('#s-shuffle').checked,numbers:$('#s-numbers').checked};
+ store.set(SET_KEY,JSON.stringify(settings));$('#dlg-settings').close();
+ if(before!==settings.numbers)buildBoard();else fitBoard();
+ updateHud();toast('設定已更新')});
+
+/* ---------- init ---------- */
+(async function init(){
+ $('#t-mute').textContent=muted?'🔇':'🔊';$('#t-mute').setAttribute('aria-pressed',String(muted));
+ await loadContent();
+ if(!restore())newGame();
+ buildBoard();updateHud();screens();
+ if(!curCells().length)$('#start').hidden=false;
+ document.addEventListener('click',()=>audio(),{once:true});
+})();
+</script>
+</body>
+</html>
