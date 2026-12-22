@@ -46,5 +46,19 @@
         "gem-dig"
       ]
     }
+  },
+  {
+    "id": "tangyuan-stall",
+    "title": "冬夜湯圓攤",
+    "description": "動物顧客上門點湯圓，答對題目就揉麵、擀平、包餡、裝碗，最後試吃給星星。",
+    "icon": "🍡",
+    "preview": "minigames/tangyuan-stall/preview.webp",
+    "path": "minigames/tangyuan-stall/index.html",
+    "storage": {
+      "localStorage": [],
+      "indexedDB": [
+        "tangyuan-shop"
+      ]
+    }
   }
 ]
