@@ -145,7 +145,7 @@ code{background:var(--paper2);padding:1px 6px;font-family:var(--tc)}
   <div id="set" hidden><div class="box" role="dialog" aria-modal="true" aria-label="題庫設定">
     <header><h2>題庫設定</h2><span id="need"></span><span class="sp"></span><button class="bt" id="sClose">完成</button></header>
     <div id="tabs" role="tablist"></div><div class="pg" id="pg"></div>
-    <footer><span>題目會自動存在這台電腦的瀏覽器。</span><span class="sp"></span><button class="bt sm" id="sOut">匯出題庫</button><button class="bt sm" id="sIn">匯入題庫</button><input type="file" id="fIn" accept=".json,application/json" hidden></footer>
+    <footer><span>題目會自動存在這台電腦的瀏覽器。</span><span class="sp"></span><button class="bt sm" id="sClr">清除全部題目</button><button class="bt sm" id="sOut">匯出題庫</button><button class="bt sm" id="sIn">匯入題庫</button><input type="file" id="fIn" accept=".json,application/json" hidden></footer>
   </div></div>
   <div id="zoom" hidden><img alt="放大的題目圖片"><span>點一下縮小</span></div>
   <div id="toast" role="status" hidden></div>
@@ -173,15 +173,7 @@ const THEME={
 };
 /* 顧客陣容：動物版與聖誕節版，吃完的評語每個角色都不一樣 */
 const CAST={
-  animal:{who:THEME.who,said:[
-    {3:'好吃到我的耳朵都豎起來了！',2:'軟軟的，跟我的尾巴一樣！',1:'吃飽了，我要蹦蹦跳跳回家！'},
-    {3:'這是我今年吃過最棒的湯圓！',2:'熱熱的，冬天吃剛剛好。',1:'肚子圓圓的，好想睡覺。'},
-    {3:'喵嗚～好吃到想轉圈圈！',2:'湯頭甜甜的，我很喜歡。',1:'吃完了，該去曬太陽了喵。'},
-    {3:'哇！這碗湯圓是不是有魔法？',2:'外皮滑滑的，你們很會做喔！',1:'謝謝，我帶一點溫暖回森林。'},
-    {3:'比竹子還好吃，我說真的！',2:'一口一顆，剛剛好。',1:'慢慢吃最享受，謝謝你們。'},
-    {3:'呱！好吃到我想跳三下！',2:'湯圓滑溜溜的，我喜歡！',1:'吃飽了，呱呱呱～'},
-    {3:'暖到我都不怕冷了！',2:'熱湯喝下去，整個人都醒了。',1:'謝謝，我要滑回海邊了。'},
-    {3:'太好吃了！可以再來一碗嗎？',2:'香香甜甜的，我超喜歡！',1:'呼～吃得好飽好滿足。'}]},
+  animal:{who:THEME.who},
   xmas:{who:['聖誕老公公','馴鹿','小精靈','精靈女孩'],said:[
     {3:'吼吼吼！這碗要放進我的禮物清單！',2:'暖呼呼的，等等送禮更有力氣了。',1:'謝謝你們，我該回雪橇上了。'},
     {3:'好吃到我的鼻子更亮了！',2:'吃飽飽，今晚飛得更快！',1:'謝謝，我去找其他夥伴囉。'},
@@ -189,8 +181,13 @@ const CAST={
     {3:'好吃！我要寫進今年的筆記本。',2:'甜甜的，心情也跟著變好了。',1:'謝謝款待，聖誕快樂！'}]}};
 const cast=()=>cfg.xmas?CAST.xmas:CAST.animal;
 const cidx=id=>{const n=cast().who.length;return ((id|0)%n+n)%n};
+const homeCrowd=()=>cfg.xmas?[0,1,2,3]:[1,5,0,4,6];
 const whoName=id=>cast().who[cidx(id)];
-const saidOf=(id,n)=>(cast().said[cidx(id)]||{})[n]||THEME.say[n];
+/* 動物版共用十句，一位客人用一句，輪流出現 */
+const SAY10=['謝謝你們！我吃得好飽。','熱呼呼的，冬天吃剛剛好。','肚子暖暖的，我要回家囉。','謝謝招待，下次還要再來！','這碗湯圓讓我整個人都暖起來了。','甜甜的，我很喜歡。','吃完就不冷了，謝謝你們。','辛苦你們了，我吃得很開心。','圓圓的湯圓，吃起來好幸福。','謝謝，我帶著好心情回家。'];
+function saidOf(id,n){const c=cast();
+  if(c.said)return (c.said[cidx(id)]||{})[n]||THEME.say[n];
+  const k=(Math.max(0,Number(cfg.sayN)|0))%SAY10.length;cfg.sayN=(k+1)%SAY10.length;save('cfg');return SAY10[k]}
 
 const BANK=`湯圓的外皮主要用什麼做的？ | 糯米粉 | 麵包粉 | 黃豆粉
 在臺灣，冬至大約在哪一天？ | 十二月二十二日 | 三月二十一日 | 八月十五日
@@ -671,7 +668,7 @@ async function play(s){sess=s;save('sess');while(sess.i<sess.n)await customer();
 function closing(){steps();const s=sess;sess=null;save('sess');Object.assign(st,{bench:'show',cust:null,crowd:s.who.slice(0,s.stars.length)});const sum=s.stars.reduce((a,b)=>a+b,0);sfx.good();$('prog').textContent='打烊了';
   say({tag:'打烊',max:4.2,cls:'ctr',body:[el('div','tot',stu(THEME.end)),el('div','res',s.stars.map((n,i)=>{const f=Art.face(s.who[i],'happy');f.className='fc';return el('div','',f,el('div','r',stu(THEME.who[s.who[i]]),el('i','',[0,1,2].map(k=>ico(k<n?Art.st:Art.st0)))))})),el('div','tot',stu('總共','nw'),ico(Art.st),stu(`${sum}顆！`,'nw'))],foot:[btn('再開一次','bt go',()=>{sfx.click();start()}),btn('回首頁','bt',()=>{sfx.click();home()})]})}
 function start(){if(!allQ().length){toast(cfg.from=='img'?'還沒有圖片，請先上傳圖片。':'題庫是空的，請先加題目。');return openSet(cfg.from=='img'?2:1)}play(newSess())}
-function home(){steps();top_();Object.assign(st,{bench:'show',cust:null,note:null,crowd:cfg.xmas?[0,1,2,3]:[1,5,0,4,6]});const old=sess&&sess.i<sess.n&&sess;
+function home(){steps();top_();Object.assign(st,{bench:'show',cust:null,note:null,crowd:homeCrowd()});const old=sess&&sess.i<sess.n&&sess;
   say({tag:'冬至限定',cls:'ctr home',max:4.2,body:[stu(THEME.shop,'big'),stu(THEME.hello)],foot:[old&&btn('接續上次','bt ok',()=>{sfx.click();play(old)}),btn('開店','bt go',()=>{sfx.click();start()}),btn('題庫設定','bt',()=>openSet(1))].filter(Boolean)})}
 
 /* ===== 題庫設定 ===== */
@@ -692,9 +689,8 @@ function drawSet(){need();$('tabs').replaceChildren(...TABS.map((t,i)=>{const b=
     let sure=false;const rs=btn('換回內建題目','bt',()=>{if(!sure){sure=true;rs.textContent='確定？文字題會全部換掉';return}bank=BANK;save('bank');sure=false;rs.textContent='換回內建題目';need();toast('已換回內建的 24 題。')});
     const tog=(on,yes,no,set)=>{const b=btn(on()?yes:no,'bt'+(on()?' on':''),()=>{set();save('cfg');b.textContent=on()?yes:no;b.classList.toggle('on',on())});return b};
     const siteB=tog(()=>cfg.toSite!==false,'星星送回網站','不送回網站',()=>cfg.toSite=cfg.toSite===false);
-    const xmasB=tog(()=>!!cfg.xmas,'聖誕節版','動物版',()=>{cfg.xmas=!cfg.xmas;Art.cache={};if(!sess)home()});
-    const bowlB=['黑色','白色','金色'].map((t,k)=>tog(()=>!!(cfg.bowlX||[])[k],t+'：有','t'+k,()=>{cfg.bowlX=(cfg.bowlX||[false,false,false]).slice();cfg.bowlX[k]=!cfg.bowlX[k]}));
-    bowlB.forEach((b,k)=>{const t=['黑色','白色','金色'][k];b.textContent=(cfg.bowlX||[])[k]?t+'：有':t+'：沒有'});
+    const xmasB=tog(()=>!!cfg.xmas,'聖誕節版','動物版',()=>{cfg.xmas=!cfg.xmas;Art.cache={};if(st.cust==null)st.crowd=homeCrowd();if(!sess)home()});
+    const bowlB=['黑色','白色','金色'].map((t,k)=>tog(()=>!!(cfg.bowlX||[])[k],t+'：有',t+'：沒有',()=>{cfg.bowlX=(cfg.bowlX||[false,false,false]).slice();cfg.bowlX[k]=!cfg.bowlX[k]}));
     P.replaceChildren(el('div','fr',el('strong','','顧客數'),num('n',1,8),el('p','','可以設 1 到 8 位，從下一場開始生效。')),
       el('div','fr',el('strong','','顧客'),xmasB,el('p','','聖誕節版會把顧客換成聖誕老公公、馴鹿、小精靈和精靈女孩，吃完的評語也不一樣。下一場開始生效。')),
       el('div','fr',el('strong','','碗的顏色'),...bowlB,el('p','','粉紅、天藍、草綠、鵝黃、淡紫一直都在。勾起來的顏色，以後每一次裝碗都會出現。')),
@@ -708,10 +704,10 @@ function drawSet(){need();$('tabs').replaceChildren(...TABS.map((t,i)=>{const b=
     const d=el('div','',btn('選擇圖片','bt go',()=>f.click()),el('p','','也可以把圖片拖進來，或按 Ctrl+V 貼上截圖。一次可以放很多張。'),f);d.id='drop';d.ondragover=e=>{e.preventDefault();d.className='on'};d.ondragleave=()=>d.className='';d.ondrop=e=>{e.preventDefault();d.className='';addImgs(e.dataTransfer.files)};
     P.replaceChildren(el('p','hint','只放圖片就能出題，學生看圖回答，由老師按「答對了」或「再想想」。題目和答案想加再加。'),d,...imgs.map(card))}
   if(tab==3){const mk=(t,c)=>{const s=el('span','stu '+c);const dr=()=>{const ix=zyIndex(t,ov[t]);s.replaceChildren(...[...t].map((ch,i)=>{const R=zyReadings(ch),x=ix[i]>0?ch+String.fromCodePoint(zyBase+ix[i]):ch;if(!R||R.length<2)return x;const b=btn(x,ov[t]?.[i]!=null?'ch':'',()=>{(ov[t]??={})[i]=(ix[i]+1)%R.length;save('ov');dr()});b.title='可換成：'+R.join('、');return b}))};dr();return s};
-    const was=cfg.zy;P.replaceChildren(el('p','hint','有虛線的字是破音字。讀音不對就點一下換下一個，改過的會變綠色，並且記住。'),...(was?[]:[el('p','warn','遊戲目前設定為不顯示注音，這裡仍然可以檢查。')]),...allQ().map(q=>el('div','pv',q.src?el('small','','圖片題'):null,mk(q.q,''),q.a?mk(q.a,'a1'):null,q.w.map(x=>mk(x,'')))));P.querySelectorAll('.stu').forEach(e=>e.style.fontFamily='Iansui,'+getComputedStyle(document.body).fontFamily)}}
+    const was=cfg.zy;P.replaceChildren(el('p','hint','有虛線的字是破音字。讀音不對就點一下換下一個，改過的會變綠色，並且記住。一樣的句子只會列出一次。'),...(was?[]:[el('p','warn','遊戲目前設定為不顯示注音，這裡仍然可以檢查。')]),...(()=>{const seen=new Set(),out=[];for(const q of allQ()){const k=JSON.stringify([q.q,q.a,q.w]);if(seen.has(k))continue;seen.add(k);out.push(q)}return out})().map(q=>el('div','pv',q.src?el('small','','圖片題'):null,mk(q.q,''),q.a?mk(q.a,'a1'):null,q.w.map(x=>mk(x,'')))));P.querySelectorAll('.stu').forEach(e=>e.style.fontFamily='Iansui,'+getComputedStyle(document.body).fontFamily)}}
 function card(m){const inp=(l,k,i,c='')=>{const x=el('input');x.type='text';x.value=i==null?m[k]:m.w[i]||'';x.oninput=()=>{if(i==null)m[k]=x.value;else m.w[i]=x.value;save('imgs');need();chk()};return el('label',c,l,x)};
   const s=el('span'),chk=()=>{const q=imgQ().find(q=>q.id=='i:'+m.id);s.textContent=(tooLong(q)?'文字太長，建議縮短。':'')+(q.free?(m.w.some(x=>x.trim())?'還沒填正解，先由老師判斷對錯':'老師判斷對錯'):q.w.length?'選擇題':'口頭題（可以看答案）')};
-  const i=el('img');i.src=m.src;i.alt='題目圖片';const del=btn('刪除','bt sm',()=>{if(del.textContent=='刪除'){del.textContent='確定刪除？';return}imgs=imgs.filter(x=>x!=m);save('imgs');drawSet()});
+  const i=el('img');i.src=m.src;i.alt='題目圖片';const del=btn('刪除','bt sm',()=>{if(del.textContent=='刪除'){del.textContent='確定刪除？';return}imgs=imgs.filter(x=>x!=m);save('imgs');const y=$('pg').scrollTop;drawSet();$('pg').scrollTop=y});
   const more=el('details','',el('summary','','加上題目或答案（可以不填）'),el('div','g',inp('題目','q',null,'w2'),inp('正解','a'),inp('錯誤答案 1','w',0),inp('錯誤答案 2','w',1),inp('錯誤答案 3','w',2)));more.open=!!(m.q||m.a||m.w.some(x=>x));const c=el('div','card',i,el('div','',el('div','m',s,del),more));chk();return c}
 async function addImgs(files){let bad=0,n=0;for(const f of files){if(!f.type.startsWith('image/')){bad++;continue}try{const u=URL.createObjectURL(f),i=new Image();await new Promise((r,j)=>{i.onload=r;i.onerror=j;i.src=u});const w0=i.naturalWidth||1200,h0=i.naturalHeight||900,k=Math.min(1,1600/Math.max(w0,h0)),c=document.createElement('canvas');c.width=Math.max(1,w0*k);c.height=Math.max(1,h0*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
     imgs.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),src:c.toDataURL('image/jpeg',.88),q:'',a:'',w:['','','']});n++}catch(e){bad++}}
@@ -742,6 +738,9 @@ async function importBank(f){let d;try{d=JSON.parse(await f.text());if(d.app!='t
   $('pg').replaceChildren(el('p','hint',`檔案裡有 ${parseBank(d.bank).ok.length} 題文字題、${im.length} 題圖片題。要怎麼放進來？`),el('div','acts',btn('取代目前的題庫','bt go',()=>{bank=d.bank;imgs=im;ov=vo;done()}),btn('加在目前題庫後面','bt',()=>{bank=bank.trimEnd()+'\n'+d.bank;imgs=[...imgs,...im];ov={...ov,...vo};done()}),btn('取消','bt',drawSet)))}
 
 /* ===== 上方按鈕 ===== */
+$('sClr').onclick=()=>{const b=$('sClr');
+  if(b.textContent!='確定清除全部？'){b.textContent='確定清除全部？';setTimeout(()=>{if(b.textContent=='確定清除全部？')b.textContent='清除全部題目'},4000);return}
+  bank='';imgs=[];ov={};save('bank','imgs','ov');b.textContent='清除全部題目';drawSet();toast('文字題和圖片題都清空了。')};
 $('bSet').onclick=()=>openSet();$('sClose').onclick=closeSet;$('sOut').onclick=exportBank;$('sIn').onclick=()=>$('fIn').click();$('fIn').onchange=()=>{const f=$('fIn').files[0];$('fIn').value='';if(f)importBank(f)};
 $('bSnd').onclick=()=>{cfg.snd=!cfg.snd;save('cfg');sndLab();sfx.click()};const sndLab=()=>$('bSnd').textContent='音效：'+(cfg.snd?'開':'關');
 $('bFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('app').requestFullscreen()}catch(e){toast('請按鍵盤的 F11 放到全螢幕。')}};
