@@ -119,7 +119,7 @@ input[type=text]{width:100%;height:40px;padding:0 10px;border:2px solid #b58f68;
 code{background:var(--paper2);padding:1px 6px;font-family:var(--tc)}
 #drop{border:3px dashed #b58f68;background:var(--paper);padding:20px;text-align:center;margin-bottom:14px}#drop.on{background:#ffe5a3}
 .seg{display:flex;flex-wrap:wrap;gap:10px}.seg .on,.fr .bt.on{background:#ffd35c}
-.pick.three{grid-template-columns:repeat(3,1fr)}details summary{cursor:pointer;font-weight:700;padding:8px 0}
+.pick.two{grid-template-columns:repeat(2,1fr)}details summary{cursor:pointer;font-weight:700;padding:8px 0}
 .card{border-radius:12px;display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;padding:12px;margin-bottom:12px;background:var(--paper);box-shadow:0 0 0 2px #dcc090}
 .card img{width:170px;height:130px;object-fit:contain;background:#fff}
 .card .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card .g label{font-size:14px;font-weight:700}.card .g .w2{grid-column:1/-1}.card .m{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700}.card .m span{flex:1}
@@ -474,7 +474,7 @@ const Art={
     if(m=='bowl'){const k=ease(clamp(s.move??1)),px=lerp(468,240,k),py=lerp(266,280,k),bx=486,inB=[null,null,null],inP=[null,null,null];
       s.picks.forEach((p,i)=>{const q=s.anim?clamp((u*3.15-i)/.8):s.full?1:0;if(q>=1)inB[i]=p;else if(q<=0)inP[i]=[p,1]});
       this.drawPot(g,px,py,inP,t,true);
-      if(s.coloring){const L=s.bowlRow||bowlRow();L.ids.forEach((id,k)=>{const b=this.mb[id],w=b.width*L.k,h=b.height*L.k;g.drawImage(b,L.x(k)-w/2,194+44-h+(s.hover==id?-3:0),w,h)})}
+      if(s.coloring){const L=s.bowlRow||bowlRow();L.ids.forEach((id,i)=>{const b=this.mb[id];g.drawImage(b,L.x(i)-b.width/2,L.y(i)+(s.hover==id?-3:0))})}
       if(s.bowl!=null)this.drawBowl(g,lerp(740,bx,ease(clamp((t-s.bowlT)/.5))),276,inB,t,s.bowl);
       if(s.anim)s.picks.forEach((p,i)=>{const q=clamp((u*3.15-i)/.8);if(q>0&&q<1)g.drawImage(this.bl[p],Math.round(lerp(px+[-30,28,0][i],bx+[-23,21,-1][i],q)-20),Math.round(lerp(py-4,272,q)-Math.sin(q*Math.PI)*76-20))})}
     if(m=='send'){const k=ease(u);this.drawBowl(g,lerp(486,s.cx,k),lerp(276,196-this.by,k),s.eaten==null?s.picks:s.picks.map((p,i)=>i<s.eaten?null:p),t,s.bowl||0)}
@@ -510,8 +510,10 @@ const sessId=()=>sess.id??=Date.now().toString(36)+Math.random().toString(36).sl
 function sendStars(n,nth){if(!n||cfg.toSite===false)return;sendReward({id:'tangyuan:'+sessId()+':'+nth,source:'冬夜湯圓攤',stars:n})}
 /* 碗的顏色：前五個一直都在，黑白金要老師勾選，勾了以後每一輪都會出現 */
 const bowlIds=()=>BOWLC.map((_,i)=>i).filter(i=>i<5||(cfg.bowlX||[])[i-5]);
-const bowlRow=()=>{const ids=bowlIds(),m=ids.length,k=Math.min(1,6.2/m),gap=m>1?400/(m-1):0;
-  return{ids,m,k,x:i=>Math.round(386+(i-(m-1)/2)*gap)}};
+const bowlRow=()=>{const ids=bowlIds(),m=ids.length;
+  if(m<=5){const gap=m>1?400/(m-1):0;return{ids,m,k:1,x:i=>Math.round(386+(i-(m-1)/2)*gap),y:()=>194}}
+  const top=Math.ceil(m/2),bot=m-top,at=(n,i)=>Math.round(480+(i-(n-1)/2)*72);
+  return{ids,m,k:1,x:i=>i<top?at(top,i):at(bot,i-top),y:i=>i<top?186:250}};
 
 /* ===== 音效 ===== */
 let ac;const tone=(f,d,o={})=>{if(!cfg.snd)return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state=='suspended')ac.resume();const t=ac.currentTime+(o.at||0),a=ac.createOscillator(),g=ac.createGain();a.type=o.w||'square';a.frequency.setValueAtTime(f,t);if(o.to)a.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(o.v||.05,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);a.connect(g).connect(ac.destination);a.start(t);a.stop(t+d+.02)}catch(e){}};
@@ -618,9 +620,9 @@ function choose(){return new Promise(res=>{st.picks=[];st.drop=null;st.picking=t
 /* 選碗的顏色：不影響星星，按了就開始裝碗 */
 function chooseBowl(){return new Promise(res=>{st.coloring=true;const O=$('over'),go=i=>{if(!st.coloring)return;st.coloring=false;st.hover=null;st.bowlRow=null;st.bowl=i;st.bowlT=gt/1000;sfx.click();O.querySelectorAll('.bowl,.bl').forEach(e=>e.remove());res()};
   const L=bowlRow(),ids=L.ids,m=L.m;st.bowlRow=L;
-  say({tag:THEME.steps[4].n,max:4.1,body:[stu(THEME.askBowl),el('div','pick'+(m>6?' three':''),ids.map(i=>{const b=btn('','op',()=>go(i));b.append(ico(Art.mb[i]),stu(THEME.bowl[i]));return b}))]});
-  ids.forEach((i,k)=>{const t=THEME.bowl[i],x=L.x(k);
-    const b=btn('','bowl',()=>go(i));b.style.left=x/6.4+'%';b.style.width=`calc(68*var(--s)*${L.k})`;b.style.height=`calc(64*var(--s)*${L.k})`;b.dataset.y=192;place(b);
+  say({tag:THEME.steps[4].n,max:4.1,body:[stu(THEME.askBowl),el('div','pick two',ids.map(i=>{const b=btn('','op',()=>go(i));b.append(ico(Art.mb[i]),stu(THEME.bowl[i]));return b}))]});
+  ids.forEach((i,k)=>{const t=THEME.bowl[i];
+    const b=btn('','bowl',()=>go(i));b.style.left=L.x(k)/6.4+'%';b.dataset.y=L.y(k)-2;place(b);
     b.setAttribute('aria-label',t+'的碗');b.onmouseenter=()=>st.hover=i;b.onmouseleave=()=>st.hover=null;O.append(b)})})}
 /* 上方的步驟進度 */
 function steps(s){$('steps').replaceChildren(...(s==null?[]:THEME.steps.map((x,i)=>{const e=el('li',i<s?'ok':i==s?'on':'',el('b','',i<s?'✓':String(i+1)),x.n);if(i==s)e.setAttribute('aria-current','step');return e})))}
