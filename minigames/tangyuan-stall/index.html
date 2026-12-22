@@ -544,7 +544,7 @@ let mood=0;async function face(x,ms){const m=++mood;st.expr=x;if(ms){await wait(
 
 /* ===== 對話框 ===== */
 let U=8,wide=true;
-function layout(){const w=innerWidth,h=innerHeight-44;wide=w>=880&&w/h>1.15;$('app').className=(wide?'':'narrow ')+(cfg.zy?'':'nozy');
+function layout(){const w=innerWidth,h=innerHeight-44;if(w<=0||h<=0)return;wide=w>=880&&w/h>1.15;$('app').className=(wide?'':'narrow ')+(cfg.zy?'':'nozy');
   /* 寬螢幕：左邊場景、右邊對話框，兩邊都鋪滿；窄視窗：上面場景、下面對話框 */
   const D=$('dlg'),G=$('game'),S=$('stage');let sw,sh,dw,dh;
   if(wide){dw=Math.round(Math.max(w*.345,w-h*16/9));sw=w-dw;sh=dh=h;U=Math.min(dw/57,dh/68)}
@@ -748,6 +748,8 @@ document.addEventListener('fullscreenchange',()=>$('bFull').textContent=document
 $('zoom').onclick=()=>$('zoom').hidden=true;
 addEventListener('keydown',e=>{if(e.key!='Escape')return;if(!$('zoom').hidden)$('zoom').hidden=true;else if(!$('set').hidden)closeSet()});
 addEventListener('resize',layout);
+/* 在 iframe 裡被隱藏著載入時量到的是 0，等到真的有大小再排一次版 */
+try{new ResizeObserver(()=>{if(innerWidth>0&&innerHeight>44)layout()}).observe(document.documentElement)}catch(e){}
 
 /* ===== 開機 ===== */
 (async()=>{await Art.init();await store.open();

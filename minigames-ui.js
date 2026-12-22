@@ -15,7 +15,7 @@ export function createMinigamesUI({getState,applyReward,gemInfo}={}){
   for(const g of games){const card=el('button','minigames-card');card.type='button';
    const shot=el('span','minigames-shot');if(safeImage(g.preview)){const img=new Image();img.src=g.preview;img.alt='';img.loading='lazy';shot.append(img)}else shot.append(el('span','minigames-icon',g.icon||'🎮'));
    card.append(shot,el('strong','',g.title),el('small','',g.description||''));card.onclick=()=>play(g);list.append(card)}}
- function play(g){Q('#minigames-title').textContent=g.title;Q('#minigames-newtab').href=bust(g.path,g.version);frame.src=bust(g.path,g.version);list.hidden=true;Q('.minigames-heading').hidden=true;player.hidden=false;frame.focus()}
+ function play(g){Q('#minigames-title').textContent=g.title;Q('#minigames-newtab').href=bust(g.path,g.version);list.hidden=true;Q('.minigames-heading').hidden=true;player.hidden=false;frame.src=bust(g.path,g.version);frame.focus()}
  function back(){frame.src='about:blank';player.hidden=true;list.hidden=false;Q('.minigames-heading').hidden=false}
  Q('#minigames-back').onclick=back;
  // ----- backup: every game's saved records (localStorage keys and IndexedDB databases it declares) -----
