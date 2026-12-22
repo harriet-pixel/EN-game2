@@ -474,7 +474,7 @@ const Art={
     if(m=='bowl'){const k=ease(clamp(s.move??1)),px=lerp(468,240,k),py=lerp(266,280,k),bx=486,inB=[null,null,null],inP=[null,null,null];
       s.picks.forEach((p,i)=>{const q=s.anim?clamp((u*3.15-i)/.8):s.full?1:0;if(q>=1)inB[i]=p;else if(q<=0)inP[i]=[p,1]});
       this.drawPot(g,px,py,inP,t,true);
-      if(s.coloring){const L=bowlRow();L.ids.forEach((id,k)=>g.drawImage(this.mb[id],L.x(k)-30,194+(s.hover==id?-3:0)))}
+      if(s.coloring){const L=s.bowlRow||bowlRow();L.ids.forEach((id,k)=>{const b=this.mb[id],w=b.width*L.k,h=b.height*L.k;g.drawImage(b,L.x(k)-w/2,194+44-h+(s.hover==id?-3:0),w,h)})}
       if(s.bowl!=null)this.drawBowl(g,lerp(740,bx,ease(clamp((t-s.bowlT)/.5))),276,inB,t,s.bowl);
       if(s.anim)s.picks.forEach((p,i)=>{const q=clamp((u*3.15-i)/.8);if(q>0&&q<1)g.drawImage(this.bl[p],Math.round(lerp(px+[-30,28,0][i],bx+[-23,21,-1][i],q)-20),Math.round(lerp(py-4,272,q)-Math.sin(q*Math.PI)*76-20))})}
     if(m=='send'){const k=ease(u);this.drawBowl(g,lerp(486,s.cx,k),lerp(276,196-this.by,k),s.eaten==null?s.picks:s.picks.map((p,i)=>i<s.eaten?null:p),t,s.bowl||0)}
@@ -510,8 +510,8 @@ const sessId=()=>sess.id??=Date.now().toString(36)+Math.random().toString(36).sl
 function sendStars(n,nth){if(!n||cfg.toSite===false)return;sendReward({id:'tangyuan:'+sessId()+':'+nth,source:'冬夜湯圓攤',stars:n})}
 /* 碗的顏色：前五個一直都在，黑白金要老師勾選，勾了以後每一輪都會出現 */
 const bowlIds=()=>BOWLC.map((_,i)=>i).filter(i=>i<5||(cfg.bowlX||[])[i-5]);
-const bowlRow=()=>{const ids=bowlIds(),m=ids.length,gap=m<=5?100:440/Math.max(1,m-1),mid=m<=5?386:380;
-  return{ids,m,x:k=>Math.round(mid+(k-(m-1)/2)*gap)}};
+const bowlRow=()=>{const ids=bowlIds(),m=ids.length,k=Math.min(1,6.2/m),gap=m>1?400/(m-1):0;
+  return{ids,m,k,x:i=>Math.round(386+(i-(m-1)/2)*gap)}};
 
 /* ===== 音效 ===== */
 let ac;const tone=(f,d,o={})=>{if(!cfg.snd)return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state=='suspended')ac.resume();const t=ac.currentTime+(o.at||0),a=ac.createOscillator(),g=ac.createGain();a.type=o.w||'square';a.frequency.setValueAtTime(f,t);if(o.to)a.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(o.v||.05,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);a.connect(g).connect(ac.destination);a.start(t);a.stop(t+d+.02)}catch(e){}};
@@ -602,7 +602,7 @@ function drawNote(){const O=$('over');O.querySelectorAll('.nl').forEach(e=>e.rem
 
 /* ===== 四個步驟 ===== */
 const hasQ=s=>[[],[2],[0,2],[0,1,2],[0,1,2,3],[0,1,2,3,4]][sess.per].includes(s);
-function setBench(s){st.anim=false;st.pin=false;st.u=0;st.full=false;st.picking=false;st.eaten=null;st.picks=s>2?sess.picks:[];st.bench=['dough','dough','wrap','cook','bowl'][s];if(s==1)st.u=1;if(s>2){moveT=gt;st.move=0;st.bowl=null}}
+function setBench(s){st.anim=false;st.pin=false;st.bowlRow=null;st.u=0;st.full=false;st.picking=false;st.eaten=null;st.picks=s>2?sess.picks:[];st.bench=['dough','dough','wrap','cook','bowl'][s];if(s==1)st.u=1;if(s>2){moveT=gt;st.move=0;st.bowl=null}}
 const talk=s=>say({tag:THEME.steps[s].n,body:[stu(THEME.steps[s].s)],cls:'ctr',max:5.4});
 /* 選口味：按「包湯圓」之前都可以換。點麵皮上的餡料，就只換那一顆 */
 function choose(){return new Promise(res=>{st.picks=[];st.drop=null;st.picking=true;const O=$('over'),empty=()=>[0,1,2].find(k=>st.picks[k]==null);
@@ -616,11 +616,12 @@ function choose(){return new Promise(res=>{st.picks=[];st.drop=null;st.picking=t
   THEME.fill.forEach((t,i)=>{const b=btn('','bowl',()=>add(i));b.style.left=(170+i*84)/6.4+'%';b.dataset.y=204;place(b);b.setAttribute('aria-label',t);b.onmouseenter=()=>st.hover=i;b.onmouseleave=()=>st.hover=null;O.append(b,lab(170+i*84,248,t,'bl'))});
   [0,1,2].forEach(k=>{const b=btn('','bowl wr',()=>clear(k));b.style.left=(268+k*122)/6.4+'%';b.dataset.y=284;place(b);b.title='換這一顆的口味';b.setAttribute('aria-label',`換第${k+1}顆的口味`);O.append(b)});show()})}
 /* 選碗的顏色：不影響星星，按了就開始裝碗 */
-function chooseBowl(){return new Promise(res=>{st.coloring=true;const O=$('over'),go=i=>{if(!st.coloring)return;st.coloring=false;st.hover=null;st.bowl=i;st.bowlT=gt/1000;sfx.click();O.querySelectorAll('.bowl,.bl').forEach(e=>e.remove());res()};
-  const L=bowlRow(),ids=L.ids,m=L.m;
+function chooseBowl(){return new Promise(res=>{st.coloring=true;const O=$('over'),go=i=>{if(!st.coloring)return;st.coloring=false;st.hover=null;st.bowlRow=null;st.bowl=i;st.bowlT=gt/1000;sfx.click();O.querySelectorAll('.bowl,.bl').forEach(e=>e.remove());res()};
+  const L=bowlRow(),ids=L.ids,m=L.m;st.bowlRow=L;
   say({tag:THEME.steps[4].n,max:4.1,body:[stu(THEME.askBowl),el('div','pick'+(m>6?' three':''),ids.map(i=>{const b=btn('','op',()=>go(i));b.append(ico(Art.mb[i]),stu(THEME.bowl[i]));return b}))]});
   ids.forEach((i,k)=>{const t=THEME.bowl[i],x=L.x(k);
-    const b=btn('','bowl',()=>go(i));b.style.left=x/6.4+'%';b.dataset.y=192;place(b);b.setAttribute('aria-label',t+'的碗');b.onmouseenter=()=>st.hover=i;b.onmouseleave=()=>st.hover=null;O.append(b,lab(x,238,t,'bl'))})})}
+    const b=btn('','bowl',()=>go(i));b.style.left=x/6.4+'%';b.style.width=`calc(68*var(--s)*${L.k})`;b.style.height=`calc(64*var(--s)*${L.k})`;b.dataset.y=192;place(b);
+    b.setAttribute('aria-label',t+'的碗');b.onmouseenter=()=>st.hover=i;b.onmouseleave=()=>st.hover=null;O.append(b)})})}
 /* 上方的步驟進度 */
 function steps(s){$('steps').replaceChildren(...(s==null?[]:THEME.steps.map((x,i)=>{const e=el('li',i<s?'ok':i==s?'on':'',el('b','',i<s?'✓':String(i+1)),x.n);if(i==s)e.setAttribute('aria-current','step');return e})))}
 async function doStep(s){setBench(s);sess.step=s;save('sess');steps(s);
@@ -632,8 +633,8 @@ async function doStep(s){setBench(s);sess.step=s;save('sess');steps(s);
   if(s==1){talk(1);st.bench='sheet';st.anim=true;let k=-1;await anim(1900,u=>{st.u=u;const n=u*6|0;if(n!=k&&n<6){k=n;sfx.roll()}});st.u=1;st.anim=false;st.pin=true}
   if(s==2){await choose();sess.picks=[...st.picks];talk(2);let k=0;await anim(1500,u=>{st.u=u;const n=[.8,.94,1].filter(x=>u>=x).length;if(n>k){k=n;sfx.drop();fx('sp',268+(n-1)*122,296,.6,6)}})}
   if(s==3){talk(3);await wait(Math.max(0,600-(gt-moveT)));st.anim=true;let k=0;await anim(3000,u=>{st.u=u;const n=[0,1,2].filter(i=>u*3-i*.5>=.5).length;if(n>k){k=n;sfx.plop()}else if(k>=3&&u*10-k>.0){k++;tone(300+k*40,.08,{to:520,w:'triangle',v:.06})}});st.anim=false;st.full=true;for(let i=0;i<6;i++)fx('sp',420+Math.random()*100,236+Math.random()*30,.7)}
-  if(s==4){await chooseBowl();talk(4);await wait(500);st.move=1;moveT=gt-600;st.anim=true;let k=0;await anim(3000,u=>{st.u=u;const n=[0,1,2].filter(i=>u*3.15-i>=.8).length;if(n>k){k=n;sfx.plop();fx('sp',440+n*20,250,.6)}});st.anim=false;st.full=true}
-  sess.q=null;sess.step=s+1;save('sess');await wait(s==4?1200:900)}
+  if(s==4){await chooseBowl();talk(4);await wait(260);st.move=1;moveT=gt-600;st.anim=true;let k=0;await anim(1600,u=>{st.u=u;const n=[0,1,2].filter(i=>u*3.15-i>=.8).length;if(n>k){k=n;sfx.plop();fx('sp',440+n*20,250,.6)}});st.anim=false;st.full=true}
+  sess.q=null;sess.step=s+1;save('sess');await wait(s==4?800:900)}
 
 /* ===== 一位顧客 ===== */
 const orderOf=()=>sess.orders[sess.i]||[null,null,null];
