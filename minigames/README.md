@@ -33,7 +33,7 @@ minigames/
 - `balloon-adventure`：氣球大冒險
 - `snakes-ladders`：蛇梯棋
 - `gem-dig`：挖寶石（依匯入的圖片或文字自動生成棋盤，點格子抽寶石／星星）
-- `tangyuan-stall`：冬夜湯圓攤（像素風顧客點餐，答題做湯圓，試吃給星星；累積星星會由顧客送出網站的服裝）
+- `tangyuan-stall`：冬夜湯圓攤（像素風顧客點餐，答題做湯圓，試吃給星星；可切換動物版／聖誕節版顧客）
 
 每個遊戲資料夾裡放 `index.html` 和 `preview.webp`（卡片縮圖，建議 640×400）。
 在 `games.json` 的 `storage` 欄位登記遊戲用到的 localStorage 前綴與 IndexedDB 名稱，

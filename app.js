@@ -52,26 +52,15 @@ function renderGame(){renderAdventureStats();
 function gemDetail(gem){let image=gemImage(gem,state.gems.images);try{image=new URL(image,location.href).href}catch{}
  return {id:gem.id,name:gem.name,number:gem.number,rarity:gem.rarity,colorName:gem.colorName,shapeName:gem.shapeName,image}}
 function minigameGemInfo(id){if(typeof id!=='string')return null;const gem=getGemCatalog(state.gems).find(g=>g.id===id);if(!gem)return null;return {...gemDetail(gem),quantity:Number(state.gems.owned[gem.id])||0}}
-function minigameOutfitGift(){const doll=state.doll,owned=new Set(doll.unlocked);
- const locked=doll.assets.filter(a=>!owned.has(a.id));if(!locked.length)return null;
- const weights=doll.drawCategoryWeights||{};
- let total=0;const pool=locked.map(a=>{const w=Math.max(0,Number(weights[a.category]));const weight=Number.isFinite(w)?w:1;total+=weight;return {item:a,weight}});
- let pick=locked[Math.floor(Math.random()*locked.length)];
- if(total>0){let roll=Math.random()*total;for(const entry of pool){roll-=entry.weight;if(roll<0){pick=entry.item;break}}}
- owned.add(pick.id);doll.unlocked=doll.assets.filter(a=>owned.has(a.id)).map(a=>a.id);
- let image=pick.image;try{image=new URL(image,location.href).href}catch{}
- const category=dollCategories.find(c=>c.id===pick.category);
- return {id:pick.id,name:pick.name,category:pick.category,categoryName:category?category.name:'',image,left:doll.assets.length-doll.unlocked.length}}
 function applyMinigameReward(reward){if(!reward||typeof reward.id!=='string'||!reward.id||reward.id.length>120)return {ok:false};let done=[];try{done=JSON.parse(localStorage.getItem('mosslight-reward-done')||'[]');if(!Array.isArray(done))done=[]}catch{}if(done.includes(reward.id))return {ok:true,duplicate:true};
  const stars=Number.isInteger(reward.stars)&&reward.stars>0&&reward.stars<=50?reward.stars:0;if(stars)grantStars(state,stars);let gem=null;
  const quiet=reward.quiet===true;
  if(reward.gem===true&&(quiet||!state.pendingGemFind)){const gems=state.gems,roll=Math.random()*100;let sum=0,rarity=gemRarities[gemRarities.length-1].id;for(const r of gemRarities){sum+=Number(gems.settings.weights[r.id])||0;if(roll<sum){rarity=r.id;break}}const pool=getGemCatalog(gems).filter(g=>g.rarity===rarity);const pick=pool[Math.floor(Math.random()*pool.length)];if(pick){const isNew=!gems.owned[pick.id];gems.owned[pick.id]=(gems.owned[pick.id]||0)+1;gem={...gemDetail(pick),isNew,quantity:gems.owned[pick.id]}}}
  if(gem&&!quiet){state.pendingGemFind={id:gem.id,quantity:gem.quantity,isNew:gem.isNew}}
  let gacha=false;if(reward.gacha===true&&!state.doll.pendingReward){drawMinigameCards(state);gacha=true}
- let outfit=null;if(reward.outfit===true){outfit=minigameOutfitGift();if(outfit){renderWardrobeUnlock();dollUI?.renderLive?.()}}
- done.push(reward.id);try{localStorage.setItem('mosslight-reward-done',JSON.stringify(done.slice(-500)))}catch{}save();renderAdventureStats();try{gemUI?.counts()}catch{}if(gacha||(gem&&!quiet))setTimeout(()=>resumeRewards(),300);return {ok:true,stars,gem:gem||null,gacha,outfit}}
-function drainMinigameRewards(){let queue=[];try{queue=JSON.parse(localStorage.getItem('mosslight-reward-queue')||'[]')}catch{}if(!Array.isArray(queue)||!queue.length)return;try{localStorage.setItem('mosslight-reward-queue','[]')}catch{}let stars=0,gems=0,outfits=0;for(const r of queue){const res=applyMinigameReward(r);if(res.ok&&!res.duplicate){stars+=res.stars||0;if(res.gem)gems++;if(res.outfit)outfits++}}
- const parts=[];if(stars)parts.push(stars+' ★');if(gems)parts.push(gems+' 顆寶石');if(outfits)parts.push(outfits+' 件服裝');
+ done.push(reward.id);try{localStorage.setItem('mosslight-reward-done',JSON.stringify(done.slice(-500)))}catch{}save();renderAdventureStats();try{gemUI?.counts()}catch{}if(gacha||(gem&&!quiet))setTimeout(()=>resumeRewards(),300);return {ok:true,stars,gem:gem||null,gacha}}
+function drainMinigameRewards(){let queue=[];try{queue=JSON.parse(localStorage.getItem('mosslight-reward-queue')||'[]')}catch{}if(!Array.isArray(queue)||!queue.length)return;try{localStorage.setItem('mosslight-reward-queue','[]')}catch{}let stars=0,gems=0;for(const r of queue){const res=applyMinigameReward(r);if(res.ok&&!res.duplicate){stars+=res.stars||0;if(res.gem)gems++}}
+ const parts=[];if(stars)parts.push(stars+' ★');if(gems)parts.push(gems+' 顆寶石');
  if(parts.length)toast('小遊戲獎勵已收到：'+parts.join('、'))}
 function renderAdventureStats(){$('#stars-nav-count').textContent=starsToday(state);$('[data-page=stars-page]').setAttribute('aria-label','星星加分，今日 '+starsToday(state)+' 顆');$('#settings-stars-count').textContent=state.stars+' ★';starsUI?.render();const total=state.doll.assets.length,owned=new Set(state.doll.unlocked.filter(id=>state.doll.assets.some(a=>a.id===id))).size,catalog=getGemCatalog(state.gems),gems=catalog.length,found=catalog.filter(g=>Number(state.gems.owned[g.id])>0).length;$('#wardrobe-nav-count').textContent=owned;$('[data-page=wardrobe]').setAttribute('aria-label','更衣室，持有 '+owned+' 件配件');$('#overview-accessories').textContent=owned+' / '+total;$('#overview-gems').textContent=found+' / '+gems;$('#home-star-value').textContent=state.stars;$('#overview-today').textContent=starsToday(state);for(const [id,count,totalCount] of [['accessory-progress',owned,total],['gem-overview-progress',found,gems]]){const bar=$('#'+id),percent=totalCount?Math.max(0,Math.min(100,count/totalCount*100)):0;bar.style.width='100%';bar.style.setProperty('--home-collected',percent+'%')}}
 setInterval(()=>{if(!$('#adventure').classList.contains('hidden')||!$('#stars-page').classList.contains('hidden'))renderAdventureStats()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAdventureStats()});

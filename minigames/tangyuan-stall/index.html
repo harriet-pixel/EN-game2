@@ -100,10 +100,6 @@ canvas{image-rendering:pixelated}
 #zoom img{width:100%;height:100%;object-fit:contain;min-height:0}
 #zoom span{position:absolute;right:14px;top:14px;background:#ffd0bd;border-radius:10px;padding:6px 14px;font-weight:700}
 [hidden]{display:none!important}
-.gift{display:flex;flex-direction:column;align-items:center;gap:calc(.6*var(--u))}
-.gift img{width:calc(30*var(--u));max-width:62%;height:auto;object-fit:contain;background:#fffdf6;border-radius:calc(1.8*var(--u));padding:calc(.9*var(--u));box-shadow:0 0 0 3px var(--ink),inset 0 0 0 calc(.6*var(--u)) #ffd9c7}
-.gift .gbig{font-size:calc(13*var(--u));line-height:1}
-.gift small{font:700 calc(2*var(--u)) var(--tc);color:#b2404f}
 #set{grid-template:minmax(0,1fr)/minmax(0,1fr);position:fixed;inset:0;z-index:20;background:rgba(106,63,54,.5);display:grid;place-items:center;padding:14px}
 .box{width:min(980px,100%);height:min(720px,100%);background:#fffaf0;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 4px var(--ink)}
 .box header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 18px;background:#ffd0bd;color:var(--ink)}
@@ -122,7 +118,8 @@ input[type=text]{width:100%;height:40px;padding:0 10px;border:2px solid #b58f68;
 .hint{margin:0 0 10px;color:#6b4d5c}.warn{margin:8px 0 0;padding:8px 12px;background:#ffe5a3;white-space:pre-line}
 code{background:var(--paper2);padding:1px 6px;font-family:var(--tc)}
 #drop{border:3px dashed #b58f68;background:var(--paper);padding:20px;text-align:center;margin-bottom:14px}#drop.on{background:#ffe5a3}
-.seg{display:flex;flex-wrap:wrap;gap:10px}.seg .on{background:#ffd35c}details summary{cursor:pointer;font-weight:700;padding:8px 0}
+.seg{display:flex;flex-wrap:wrap;gap:10px}.seg .on,.fr .bt.on{background:#ffd35c}
+.pick.three{grid-template-columns:repeat(3,1fr)}details summary{cursor:pointer;font-weight:700;padding:8px 0}
 .card{border-radius:12px;display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;padding:12px;margin-bottom:12px;background:var(--paper);box-shadow:0 0 0 2px #dcc090}
 .card img{width:170px;height:130px;object-fit:contain;background:#fff}
 .card .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card .g label{font-size:14px;font-weight:700}.card .g .w2{grid-column:1/-1}.card .m{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700}.card .m span{flex:1}
@@ -159,6 +156,7 @@ code{background:var(--paper2);padding:1px 6px;font-family:var(--tc)}
 </style>
 <script>
 const ANIMALS="assets/animals.png";
+const XMAS="assets/xmas.webp";
 const HANDS="assets/hands.png";
 const KNEAD="assets/knead.png";
 </script>
@@ -169,10 +167,31 @@ const THEME={
   who:['兔子','小熊','橘貓','狐狸','熊貓','青蛙','企鵝','小豬'],
   steps:[{n:'揉麵團',d:'揉麵團',s:'揉一揉，麵團變得又圓又滑！'},{n:'擀平',d:'擀麵團',s:'擀一擀，麵團變得又寬又扁！'},{n:'包餡',d:'包湯圓',s:'包起來，搓成圓圓的湯圓！'},{n:'煮湯圓',d:'煮湯圓',s:'煮一煮，湯圓浮起來就熟了！'},{n:'裝碗',d:'裝湯圓',s:'把湯圓放進碗裡！'}],
   fill:['芝麻','花生','紅豆','抹茶','芋頭','鮮肉'],
-  want:'晚安！我想吃這三顆湯圓。',free:{1:'其他兩顆，你們幫我選！',2:'剩下一顆，你們幫我選！'},pick:'自選',bowl:['粉紅','天藍','草綠','鵝黃','淡紫'],nth:['第一步','第二步','第三步','第四步','第五步'],askBowl:'要用哪一個顏色的碗？',
+  want:'晚安！我想吃這三顆湯圓。',free:{1:'其他兩顆，你們幫我選！',2:'剩下一顆，你們幫我選！'},pick:'自選',bowl:['粉紅','天藍','草綠','鵝黃','淡紫','黑色','白色','金色'],nth:['第一步','第二步','第三步','第四步','第五步'],askBowl:'要用哪一個顏色的碗？',
   say:{3:'太好吃了！謝謝你們！',2:'好好吃喔！我的肚子暖呼呼的！',1:'謝謝你們！我吃得好飽！'},
   diff:'味道和我點的不一樣，可是也很好吃！',end:'今天打烊了，大家辛苦了！',
 };
+/* 顧客陣容：動物版與聖誕節版，吃完的評語每個角色都不一樣 */
+const CAST={
+  animal:{who:THEME.who,said:[
+    {3:'好吃到我的耳朵都豎起來了！',2:'軟軟的，跟我的尾巴一樣！',1:'吃飽了，我要蹦蹦跳跳回家！'},
+    {3:'這是我今年吃過最棒的湯圓！',2:'熱熱的，冬天吃剛剛好。',1:'肚子圓圓的，好想睡覺。'},
+    {3:'喵嗚～好吃到想轉圈圈！',2:'湯頭甜甜的，我很喜歡。',1:'吃完了，該去曬太陽了喵。'},
+    {3:'哇！這碗湯圓是不是有魔法？',2:'外皮滑滑的，你們很會做喔！',1:'謝謝，我帶一點溫暖回森林。'},
+    {3:'比竹子還好吃，我說真的！',2:'一口一顆，剛剛好。',1:'慢慢吃最享受，謝謝你們。'},
+    {3:'呱！好吃到我想跳三下！',2:'湯圓滑溜溜的，我喜歡！',1:'吃飽了，呱呱呱～'},
+    {3:'暖到我都不怕冷了！',2:'熱湯喝下去，整個人都醒了。',1:'謝謝，我要滑回海邊了。'},
+    {3:'太好吃了！可以再來一碗嗎？',2:'香香甜甜的，我超喜歡！',1:'呼～吃得好飽好滿足。'}]},
+  xmas:{who:['聖誕老公公','馴鹿','小精靈','精靈女孩'],said:[
+    {3:'吼吼吼！這碗要放進我的禮物清單！',2:'暖呼呼的，等等送禮更有力氣了。',1:'謝謝你們，我該回雪橇上了。'},
+    {3:'好吃到我的鼻子更亮了！',2:'吃飽飽，今晚飛得更快！',1:'謝謝，我去找其他夥伴囉。'},
+    {3:'哇！比工坊的糖果還好吃！',2:'熱熱的，手都不冷了。',1:'謝謝你們，我要回去做玩具了。'},
+    {3:'好吃！我要寫進今年的筆記本。',2:'甜甜的，心情也跟著變好了。',1:'謝謝款待，聖誕快樂！'}]}};
+const cast=()=>cfg.xmas?CAST.xmas:CAST.animal;
+const cidx=id=>{const n=cast().who.length;return ((id|0)%n+n)%n};
+const whoName=id=>cast().who[cidx(id)];
+const saidOf=(id,n)=>(cast().said[cidx(id)]||{})[n]||THEME.say[n];
+
 const BANK=`湯圓的外皮主要用什麼做的？ | 糯米粉 | 麵包粉 | 黃豆粉
 在臺灣，冬至大約在哪一天？ | 十二月二十二日 | 三月二十一日 | 八月十五日
 在臺灣，冬至這一天，白天和黑夜哪一個比較長？ | 黑夜比較長 | 白天比較長 | 一樣長
@@ -280,7 +299,8 @@ const INK=pack(hex('#38223f')),INK2=pack(hex('#5a3a5c')),WHT=pack(hex('#fffaf0')
 
 /* ---------- 顧客：老師提供的動物圖，每隻 6 格（一般、眨眼、開心、難過、咀嚼 1、咀嚼 2），每格 132x160 ---------- */
 const FRAME={idle:0,blink:1,happy:2,sad:3,chew:4};
-function animal(id,ex,fr){const c=document.createElement('canvas');c.width=132;c.height=160;c.getContext('2d').drawImage(Art.ani,id*132,(FRAME[ex]+(ex=='chew'?fr:0))*160,132,160,0,0,132,160);return c}
+function animal(id,ex,fr){const c=document.createElement('canvas');c.width=132;c.height=160;const sheet=cfg.xmas?Art.xm:Art.ani;
+  c.getContext('2d').drawImage(sheet,cidx(id)*132,(FRAME[ex]+(ex=='chew'?fr:0))*160,132,160,0,0,132,160);return c}
 
 /* ---------- 雪夜街景 ---------- */
 function street(){
@@ -355,7 +375,7 @@ function fillBowl(i){const p=new Px(60,44),B=ramp(['#e6edf4','#f4dcc0','#f3d4d8'
 function dollop(i){const p=new Px(32,26);heap(p,i,16,13,13,10);return p.done()}
 function ball(i){const p=new Px(40,38),R=ramp(BALLC[i]);p.ell(20,19,17,16,R,{b:.08});
   [[12,10],[13,9],[14,9],[12,11],[11,12],[15,8]].forEach(a=>p.set(a[0],a[1],WHT));if(i==5||i==0)[[16,8],[22,7],[26,11],[19,11]].forEach(q=>p.set(q[0],q[1],pack(hex(FILLC[i][1]))));return p.done()}
-const BOWLC=[['#ffc4ce','#f9788c'],['#b9d9ff','#5b93ea'],['#c0edd0','#48b07c'],['#ffe99c','#f0a238'],['#dccdfc','#9673d8']];
+const BOWLC=[['#ffc4ce','#f9788c'],['#b9d9ff','#5b93ea'],['#c0edd0','#48b07c'],['#ffe99c','#f0a238'],['#dccdfc','#9673d8'],['#6b6b78','#2f3038'],['#fdfdfd','#bdbdcc'],['#ffe3a0','#d4a12a']];
 function miniBowl(c){const p=new Px(60,44),R=ramp(BOWLC[c][0]),b=ramp(BOWLC[c][1]);p.rr(21,36,18,5,1,R);p.shape([4,14,56,42],(x,y)=>y>=18&&((x-30)/26)**2+((y-18)/22)**2<=1&&y<38?.78-(x-6)/110-(y-18)/70:undefined,R);p.paint([4,22,56,36],(x,y)=>{const X=Math.abs(((x-30)%14+21)%14-7),v=y-28;return v>=-2&&v<=3&&(v<0?Math.abs(X-1.5)<=(v>-2?1.6:.8):X<=3.2-v)},b);p.ell(30,18,26,8,R,{flat:.7});p.ell(30,19,22,6,ramp('#fffaf0'),{ol:R[1],flat:.8});return p.done()}
 function bowlSprites(c){const R=ramp(BOWLC[c][0]),b=ramp(BOWLC[c][1]);
   const body=(x,y)=>y>=20&&((x-60)/52)**2+((y-20)/42)**2<=1&&y<58?.82-(x-8)/150-(y-20)/75:undefined;
@@ -390,11 +410,11 @@ function spark(g,x,y,s,c='#fff6d0'){g.fillStyle=c;x|=0;y|=0;s|=0;g.fillRect(x-s,
 
 /* ---------- 舞台：依狀態每格重畫 ---------- */
 const Art={
-  async init(){this.ani=new Image();this.ani.src=ANIMALS;this.hd=new Image();this.hd.src=HANDS;this.kn=new Image();this.kn.src=KNEAD;await Promise.all([this.kn.decode(),this.ani.decode(),this.hd.decode()]);this.bg=street();this.aw=awning();this.lan=lantern();this.size(360);this.fb=[0,1,2,3,4,5].map(fillBowl);this.dl=[0,1,2,3,4,5].map(dollop);this.bl=[0,1,2,3,4,5].map(ball);this.bs=[0,1,2,3,4].map(bowlSprites);this.mb=[0,1,2,3,4].map(miniBowl);this.pin=pin();[this.pA,this.pF]=potSprites();this.qm=(()=>{const p=new Px(32,26);p.ell(16,13,11,11,ramp('#fff0b8'),{ol:pack(hex('#d99a4a'))});[[13,8],[14,7],[15,7],[16,7],[17,7],[18,8],[18,9],[18,10],[17,11],[16,12],[15,13],[15,14],[15,17],[15,18]].forEach(a=>{p.set(a[0],a[1],pack(hex('#c2603c')));p.set(a[0]+1,a[1],pack(hex('#c2603c')))});return p.done()})();this.st=starSprite(true);this.st0=starSprite(false);
+  async init(){this.ani=new Image();this.ani.src=ANIMALS;this.xm=new Image();this.xm.src=XMAS;this.hd=new Image();this.hd.src=HANDS;this.kn=new Image();this.kn.src=KNEAD;await Promise.all([this.kn.decode(),this.ani.decode(),this.xm.decode(),this.hd.decode()]);this.bg=street();this.aw=awning();this.lan=lantern();this.size(360);this.fb=[0,1,2,3,4,5].map(fillBowl);this.dl=[0,1,2,3,4,5].map(dollop);this.bl=[0,1,2,3,4,5].map(ball);this.bs=BOWLC.map((_,i)=>bowlSprites(i));this.mb=BOWLC.map((_,i)=>miniBowl(i));this.pin=pin();[this.pA,this.pF]=potSprites();this.qm=(()=>{const p=new Px(32,26);p.ell(16,13,11,11,ramp('#fff0b8'),{ol:pack(hex('#d99a4a'))});[[13,8],[14,7],[15,7],[16,7],[17,7],[18,8],[18,9],[18,10],[17,11],[16,12],[15,13],[15,14],[15,17],[15,18]].forEach(a=>{p.set(a[0],a[1],pack(hex('#c2603c')));p.set(a[0]+1,a[1],pack(hex('#c2603c')))});return p.done()})();this.st=starSprite(true);this.st0=starSprite(false);
     this.cache={};this.flakes=Array.from({length:84},(_,i)=>({x:rnd(i,21)*W,y:rnd(i,22)*190,v:9+rnd(i,23)*16,s:i%4==0?2:1,p:rnd(i,24)*6}))},
   /* 老師提供的手：0 左手、1 右手 */
   arm(g,k,x,y){const h=this.hd.height;g.drawImage(this.hd,k*64,0,64,h,x,y,64,h)},
-  who(id,ex,fr=0){const k=id+ex+fr;return this.cache[k]??=animal(id,ex,fr)},
+  who(id,ex,fr=0){const k=(cfg.xmas?'x':'a')+cidx(id)+ex+fr;return this.cache[k]??=animal(id,ex,fr)},
   face(id,ex='idle'){const c=document.createElement('canvas');c.width=124;c.height=124;c.getContext('2d').drawImage(this.who(id,ex),-4,-6);return c},
   icon(c){const o=document.createElement('canvas');o.width=c.width;o.height=c.height;o.getContext('2d').drawImage(c,0,0);return o},
   drawBowl(g,x,y,balls,t,c=0){const[bA,bF]=this.bs[c];x=Math.round(x);y=Math.round(y);shadow(g,x,y+34,44,6);g.drawImage(bA,x-60,y-28);
@@ -457,7 +477,7 @@ const Art={
     if(m=='bowl'){const k=ease(clamp(s.move??1)),px=lerp(468,240,k),py=lerp(266,280,k),bx=486,inB=[null,null,null],inP=[null,null,null];
       s.picks.forEach((p,i)=>{const q=s.anim?clamp((u*3.15-i)/.8):s.full?1:0;if(q>=1)inB[i]=p;else if(q<=0)inP[i]=[p,1]});
       this.drawPot(g,px,py,inP,t,true);
-      if(s.coloring)this.mb.forEach((b,i)=>g.drawImage(b,156+i*100,194+(s.hover==i?-3:0)));
+      if(s.coloring){const L=bowlRow();L.ids.forEach((id,k)=>g.drawImage(this.mb[id],L.x(k)-30,194+(s.hover==id?-3:0)))}
       if(s.bowl!=null)this.drawBowl(g,lerp(740,bx,ease(clamp((t-s.bowlT)/.5))),276,inB,t,s.bowl);
       if(s.anim)s.picks.forEach((p,i)=>{const q=clamp((u*3.15-i)/.8);if(q>0&&q<1)g.drawImage(this.bl[p],Math.round(lerp(px+[-30,28,0][i],bx+[-23,21,-1][i],q)-20),Math.round(lerp(py-4,272,q)-Math.sin(q*Math.PI)*76-20))})}
     if(m=='send'){const k=ease(u);this.drawBowl(g,lerp(486,s.cx,k),lerp(276,196-this.by,k),s.eaten==null?s.picks:s.picks.map((p,i)=>i<s.eaten?null:p),t,s.bowl||0)}
@@ -476,13 +496,13 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 let toastT;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,3200)};
 
 /* ===== 儲存（這台電腦的瀏覽器） ===== */
-let cfg={n:5,q:4,from:'all',zy:true,snd:true,toSite:true,giftOn:true,gift:15},bank=BANK,imgs=[],ov={},sess=null,db=null,site={total:0};
+let cfg={n:5,q:4,from:'all',zy:true,snd:true,toSite:true,xmas:false,bowlX:[false,false,false]},bank=BANK,imgs=[],ov={},sess=null,db=null;
 const store={
   open:()=>new Promise(r=>{try{const q=indexedDB.open('tangyuan-shop',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{db=q.result;r()};q.onerror=()=>r();setTimeout(r,2500)}catch(e){r()}}),
   get:k=>new Promise(r=>{if(!db)return r();try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch(e){r()}}),
   set(k,v){if(!db)return;try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.onabort=()=>toast('瀏覽器空間不夠，沒有存到。請按「匯出題庫」備份。')}catch(e){}},
 };
-const save=(...k)=>k.forEach(x=>store.set(x,{cfg,bank,imgs,ov,sess,site}[x]));
+const save=(...k)=>k.forEach(x=>store.set(x,{cfg,bank,imgs,ov,sess}[x]));
 
 /* ===== 苔光之境：星星回傳與客人禮物 ===== */
 const siteApi=()=>{for(const w of [window.parent,window.opener]){try{if(w&&w!==window&&w.mosslight&&w.mosslight.applyReward)return w.mosslight}catch(e){}}return null};
@@ -490,21 +510,11 @@ async function sendReward(r){const api=siteApi();if(api){try{return await api.ap
   try{const q=JSON.parse(localStorage.getItem('mosslight-reward-queue')||'[]'),list=Array.isArray(q)?q:[];if(!list.some(x=>x.id===r.id))list.push(r);localStorage.setItem('mosslight-reward-queue',JSON.stringify(list.slice(-500)))}catch(e){}
   return {ok:true,queued:true}}
 const sessId=()=>sess.id??=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const giftStep=()=>Math.max(1,Number(cfg.gift)||15);
 function sendStars(n,nth){if(!n||cfg.toSite===false)return;sendReward({id:'tangyuan:'+sessId()+':'+nth,source:'冬夜湯圓攤',stars:n})}
-async function maybeGift(n,nth){if(!n||cfg.giftOn===false)return null;
-  const step=giftStep(),before=site.total;site.total+=n;save('site');
-  if(Math.floor(site.total/step)<=Math.floor(before/step))return null;
-  const res=await sendReward({id:'tangyuan-gift:'+sessId()+':'+nth,source:'冬夜湯圓攤',stars:0,outfit:true});
-  if(res&&res.outfit)return res.outfit;
-  if(res&&res.queued)return{name:'一件新衣服',note:'回到苔光之境就會出現在更衣室'};
-  sendReward({id:'tangyuan-bonus:'+sessId()+':'+nth,source:'冬夜湯圓攤',stars:3});
-  return{name:'衣櫃已經收齊了！',note:'改送你 3 顆星星'}}
-function giftBox(g){const box=el('div','gift');
-  if(g.image){const i=new Image();i.src=g.image;i.alt='';box.append(i)}else box.append(el('div','gbig','🎁'));
-  box.append(stu(g.name||'神祕禮物','nw'));
-  if(g.categoryName)box.append(el('small','','新的'+g.categoryName));else if(g.note)box.append(el('small','',g.note));
-  return box}
+/* 碗的顏色：前五個一直都在，黑白金要老師勾選，勾了以後每一輪都會出現 */
+const bowlIds=()=>BOWLC.map((_,i)=>i).filter(i=>i<5||(cfg.bowlX||[])[i-5]);
+const bowlRow=()=>{const ids=bowlIds(),m=ids.length,gap=m<=5?100:440/Math.max(1,m-1),mid=m<=5?386:380;
+  return{ids,m,x:k=>Math.round(mid+(k-(m-1)/2)*gap)}};
 
 /* ===== 音效 ===== */
 let ac;const tone=(f,d,o={})=>{if(!cfg.snd)return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state=='suspended')ac.resume();const t=ac.currentTime+(o.at||0),a=ac.createOscillator(),g=ac.createGain();a.type=o.w||'square';a.frequency.setValueAtTime(f,t);if(o.to)a.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(o.v||.05,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);a.connect(g).connect(ac.destination);a.start(t);a.stop(t+d+.02)}catch(e){}};
@@ -610,8 +620,10 @@ function choose(){return new Promise(res=>{st.picks=[];st.drop=null;st.picking=t
   [0,1,2].forEach(k=>{const b=btn('','bowl wr',()=>clear(k));b.style.left=(268+k*122)/6.4+'%';b.dataset.y=284;place(b);b.title='換這一顆的口味';b.setAttribute('aria-label',`換第${k+1}顆的口味`);O.append(b)});show()})}
 /* 選碗的顏色：不影響星星，按了就開始裝碗 */
 function chooseBowl(){return new Promise(res=>{st.coloring=true;const O=$('over'),go=i=>{if(!st.coloring)return;st.coloring=false;st.hover=null;st.bowl=i;st.bowlT=gt/1000;sfx.click();O.querySelectorAll('.bowl,.bl').forEach(e=>e.remove());res()};
-  say({tag:THEME.steps[4].n,max:4.1,body:[stu(THEME.askBowl),el('div','pick',THEME.bowl.map((t,i)=>{const b=btn('','op',()=>go(i));b.append(ico(Art.mb[i]),stu(t));return b}))]});
-  THEME.bowl.forEach((t,i)=>{const b=btn('','bowl',()=>go(i));b.style.left=(186+i*100)/6.4+'%';b.dataset.y=192;place(b);b.setAttribute('aria-label',t+'色的碗');b.onmouseenter=()=>st.hover=i;b.onmouseleave=()=>st.hover=null;O.append(b,lab(186+i*100,238,t,'bl'))})})}
+  const L=bowlRow(),ids=L.ids,m=L.m;
+  say({tag:THEME.steps[4].n,max:4.1,body:[stu(THEME.askBowl),el('div','pick'+(m>6?' three':''),ids.map(i=>{const b=btn('','op',()=>go(i));b.append(ico(Art.mb[i]),stu(THEME.bowl[i]));return b}))]});
+  ids.forEach((i,k)=>{const t=THEME.bowl[i],x=L.x(k);
+    const b=btn('','bowl',()=>go(i));b.style.left=x/6.4+'%';b.dataset.y=192;place(b);b.setAttribute('aria-label',t+'的碗');b.onmouseenter=()=>st.hover=i;b.onmouseleave=()=>st.hover=null;O.append(b,lab(x,238,t,'bl'))})})}
 /* 上方的步驟進度 */
 function steps(s){$('steps').replaceChildren(...(s==null?[]:THEME.steps.map((x,i)=>{const e=el('li',i<s?'ok':i==s?'on':'',el('b','',i<s?'✓':String(i+1)),x.n);if(i==s)e.setAttribute('aria-current','step');return e})))}
 async function doStep(s){setBench(s);sess.step=s;save('sess');steps(s);
@@ -633,7 +645,7 @@ const press=(t,c)=>{let r;const p=new Promise(x=>r=x);return[btn(t,c,()=>{sfx.cl
 async function customer(){const id=sess.who[sess.i],o=orderOf(),nf=o.filter(x=>x!=null).length;top_();st.note=null;drawNote();steps();st.ready=0;
   Object.assign(st,{crowd:null,cust:id,walk:true,expr:'idle',bench:'none',picks:[],anim:false,eaten:null});
   /* 客人一進場就看得到點單，不用等走到定位 */
-  let ordered=null;if(sess.step<0){const[b,p]=press('開始做','bt go');ordered=p;say({tag:THEME.who[id],body:[stu(nf==3?THEME.want:nf?`晚安！我想吃${nf==2&&o[0]==o[1]?'兩顆'+THEME.fill[o[0]]:o.slice(0,nf).map(f=>THEME.fill[f]).join('和')}湯圓。`:'晚安！'),nf<3&&stu(THEME.free[nf]||THEME.free[1]),el('div','items',o.map(f=>el('div','',ico(f==null?Art.qm:Art.dl[f]),stu(f==null?THEME.pick:THEME.fill[f],'nw'))))],foot:[b],cls:'ctr',max:4.8});}else say({tag:THEME.who[id]});
+  let ordered=null;if(sess.step<0){const[b,p]=press('開始做','bt go');ordered=p;say({tag:whoName(id),body:[stu(nf==3?THEME.want:nf?`晚安！我想吃${nf==2&&o[0]==o[1]?'兩顆'+THEME.fill[o[0]]:o.slice(0,nf).map(f=>THEME.fill[f]).join('和')}湯圓。`:'晚安！'),nf<3&&stu(THEME.free[nf]||THEME.free[1]),el('div','items',o.map(f=>el('div','',ico(f==null?Art.qm:Art.dl[f]),stu(f==null?THEME.pick:THEME.fill[f],'nw'))))],foot:[b],cls:'ctr',max:4.8});}else say({tag:THEME.who[id]});
   let k=-1;
   await anim(1300,u=>{st.cx=lerp(710,320,u);const n=u*4|0;if(n!=k){k=n;sfx.step()}});st.walk=false;st.cx=320;
   if(ordered){await ordered;sess.step=0;save('sess')}
@@ -642,29 +654,24 @@ async function customer(){const id=sess.who[sess.i],o=orderOf(),nf=o.filter(x=>x
   say({tag:'上菜囉',body:[stu('熱騰騰的湯圓來了！')],cls:'ctr',max:5.4});
   if(st.bench!='bowl'){st.picks=sess.picks}st.bench='send';st.anim=false;await anim(1000,u=>st.u=u);
   say({tag:'試吃',body:[stu('試吃時間！')],cls:'ctr',max:5.8});mood++;st.expr='chew';await anim(1000,u=>st.eaten=Math.min(3,u*3.6|0));st.eaten=3;
-  const r=starsOf();face('happy');sess.stars.push(r.n);const nth=sess.stars.length-1;
-  sendStars(r.n,nth);const gift=await maybeGift(r.n,nth);
+  const r=starsOf();face('happy');sess.stars.push(r.n);sendStars(r.n,sess.stars.length-1);
   const last=sess.i+1>=sess.n;sess.i++;const show=sess.i;sess.step=-1;sess.err=0;sess.picks=[];sess.q=null;save('sess');
   const row=el('div','stars',[0,1,2].map(i=>{const c=ico(i<r.n?Art.st:Art.st0);if(i<r.n){c.classList.add('pop');c.style.animationDelay=i*.28+'s'}return c}));
-  const[b,p]=press(gift?'收下禮物 🎁':(last?'準備打烊':'下一位顧客'),'bt go');
-  say({tag:THEME.who[id],body:[row,stu(r.diff?THEME.diff:THEME.say[r.n])],foot:[b],cls:'ctr'});
+  const[b,p]=press(last?'準備打烊':'下一位顧客','bt go');
+  say({tag:whoName(id),body:[row,stu(r.diff?THEME.diff:saidOf(id,r.n))],foot:[b],cls:'ctr'});
   for(let i=0;i<r.n;i++)setTimeout(()=>sfx.star(i),i*280);for(let i=0;i<10;i++)fx('sp',255+Math.random()*130,60+Math.random()*80,.9,6);top_(show);
-  await p;
-  if(gift){const[b2,p2]=press(last?'準備打烊':'下一位顧客','bt go');
-    say({tag:'禮物',cls:'ctr',max:4.4,body:[stu(THEME.who[id]+'送你一個禮物！'),giftBox(gift)],foot:[b2]});
-    sfx.good();mood++;st.expr='happy';for(let i=0;i<16;i++)fx('sp',230+Math.random()*180,50+Math.random()*90,1.1,7);
-    await p2}
-  mood++;st.expr='happy';st.walk=true;st.bench='none';st.note=null;drawNote();await anim(900,u=>st.cx=lerp(320,-75,u));st.cust=null;st.walk=false}
+  await p;mood++;st.expr='happy';st.walk=true;st.bench='none';st.note=null;drawNote();await anim(900,u=>st.cx=lerp(320,-75,u));st.cust=null;st.walk=false}
 function top_(i){const s=sess;$('prog').textContent=s?`第 ${Math.min(i??s.i+1,s.n)} / ${s.n} 位顧客`:'歡迎光臨';const n=s?s.stars.reduce((a,b)=>a+b,0):0;const T=$('tot'),was=+T.dataset.n||0;T.dataset.n=n;T.replaceChildren(ico(Art.st),el('b','',String(n)));T.setAttribute('aria-label',`累積 ${n} 顆星星`);if(n>was){T.classList.remove('bump');void T.offsetWidth;T.classList.add('bump')}}
 
 /* ===== 首頁、整場、打烊 ===== */
 function newSess(){const n=cfg.n,/* 客人指定 1 顆 50%、2 顆 35%、3 顆 15%，其餘由學生選 */orders=Array.from({length:n},()=>{const r=Math.random(),k=r<.5?1:r<.85?2:3;return[0,1,2].map(i=>i<k?Math.random()*6|0:null)});
-  return{n,per:cfg.q,who:shuffle([0,1,2,3,4,5,6,7]).slice(0,n),orders,stars:[],i:0,step:-1,err:0,picks:[],q:null,used:[]}}
+  const pool=cast().who.map((_,i)=>i),line=[];while(line.length<n)line.push(...shuffle(pool.slice()));
+  return{n,per:cfg.q,who:line.slice(0,n),orders,stars:[],i:0,step:-1,err:0,picks:[],q:null,used:[]}}
 async function play(s){sess=s;save('sess');while(sess.i<sess.n)await customer();closing()}
 function closing(){steps();const s=sess;sess=null;save('sess');Object.assign(st,{bench:'show',cust:null,crowd:s.who.slice(0,s.stars.length)});const sum=s.stars.reduce((a,b)=>a+b,0);sfx.good();$('prog').textContent='打烊了';
   say({tag:'打烊',max:4.2,cls:'ctr',body:[el('div','tot',stu(THEME.end)),el('div','res',s.stars.map((n,i)=>{const f=Art.face(s.who[i],'happy');f.className='fc';return el('div','',f,el('div','r',stu(THEME.who[s.who[i]]),el('i','',[0,1,2].map(k=>ico(k<n?Art.st:Art.st0)))))})),el('div','tot',stu('總共','nw'),ico(Art.st),stu(`${sum}顆！`,'nw'))],foot:[btn('再開一次','bt go',()=>{sfx.click();start()}),btn('回首頁','bt',()=>{sfx.click();home()})]})}
 function start(){if(!allQ().length){toast(cfg.from=='img'?'還沒有圖片，請先上傳圖片。':'題庫是空的，請先加題目。');return openSet(cfg.from=='img'?2:1)}play(newSess())}
-function home(){steps();top_();Object.assign(st,{bench:'show',cust:null,note:null,crowd:[1,5,0,4,6]});const old=sess&&sess.i<sess.n&&sess;
+function home(){steps();top_();Object.assign(st,{bench:'show',cust:null,note:null,crowd:cfg.xmas?[0,1,2,3]:[1,5,0,4,6]});const old=sess&&sess.i<sess.n&&sess;
   say({tag:'冬至限定',cls:'ctr home',max:4.2,body:[stu(THEME.shop,'big'),stu(THEME.hello)],foot:[old&&btn('接續上次','bt ok',()=>{sfx.click();play(old)}),btn('開店','bt go',()=>{sfx.click();start()}),btn('題庫設定','bt',()=>openSet(1))].filter(Boolean)})}
 
 /* ===== 題庫設定 ===== */
@@ -683,11 +690,15 @@ function drawSet(){need();$('tabs').replaceChildren(...TABS.map((t,i)=>{const b=
     const p2=el('p'),upd=()=>{p2.textContent=['','只在「包餡」出題。','在「揉麵團」和「包餡」出題。','「煮湯圓」和「裝碗」不出題。','「裝碗」不出題，直接選碗的顏色。','每個步驟都出題。'][cfg.q]+'沒有題目的步驟會直接播動畫。'};upd();
     const z=btn(cfg.zy?'顯示注音':'不顯示注音','bt',()=>{cfg.zy=!cfg.zy;save('cfg');z.textContent=cfg.zy?'顯示注音':'不顯示注音';layout();document.querySelectorAll('.stu').forEach(e=>e.dataset.t&&paintStu(e))});
     let sure=false;const rs=btn('換回內建題目','bt',()=>{if(!sure){sure=true;rs.textContent='確定？文字題會全部換掉';return}bank=BANK;save('bank');sure=false;rs.textContent='換回內建題目';need();toast('已換回內建的 24 題。')});
-    const siteB=btn(cfg.toSite===false?'不送回網站':'星星送回網站','bt',()=>{cfg.toSite=cfg.toSite===false;save('cfg');siteB.textContent=cfg.toSite===false?'不送回網站':'星星送回網站'});
-    const giftB=btn(cfg.giftOn===false?'不送禮物':'送服裝當禮物','bt',()=>{cfg.giftOn=cfg.giftOn===false;save('cfg');giftB.textContent=cfg.giftOn===false?'不送禮物':'送服裝當禮物'});
+    const tog=(on,yes,no,set)=>{const b=btn(on()?yes:no,'bt'+(on()?' on':''),()=>{set();save('cfg');b.textContent=on()?yes:no;b.classList.toggle('on',on())});return b};
+    const siteB=tog(()=>cfg.toSite!==false,'星星送回網站','不送回網站',()=>cfg.toSite=cfg.toSite===false);
+    const xmasB=tog(()=>!!cfg.xmas,'聖誕節版','動物版',()=>{cfg.xmas=!cfg.xmas;Art.cache={};if(!sess)home()});
+    const bowlB=['黑色','白色','金色'].map((t,k)=>tog(()=>!!(cfg.bowlX||[])[k],t+'：有','t'+k,()=>{cfg.bowlX=(cfg.bowlX||[false,false,false]).slice();cfg.bowlX[k]=!cfg.bowlX[k]}));
+    bowlB.forEach((b,k)=>{const t=['黑色','白色','金色'][k];b.textContent=(cfg.bowlX||[])[k]?t+'：有':t+'：沒有'});
     P.replaceChildren(el('div','fr',el('strong','','顧客數'),num('n',1,8),el('p','','可以設 1 到 8 位，從下一場開始生效。')),
-      el('div','fr',el('strong','','苔光之境'),siteB,giftB,el('p','','學生得到的星星會存進苔光之境網站。累積到指定顆數時，當下那位顧客試吃完會送一件網站裡還沒解鎖的服裝。')),
-      el('div','fr',el('strong','','幾顆星星送禮物'),num('gift',3,99),el('p','',`目前累積 ${site.total} 顆，還差 ${giftStep()-site.total%giftStep()} 顆就有禮物。`)),el('div','fr',el('strong','','每位顧客幾題'),num('q',1,5),p2),el('div','fr',el('strong','','要出哪些題目'),fr),el('div','fr',el('strong','','學生看的文字'),z,el('p','','按一下切換注音芫荽或沒有注音的正黑體。')),el('div','fr',el('strong','','文字題'),rs,el('p','','圖片題不會受影響。')))}
+      el('div','fr',el('strong','','顧客'),xmasB,el('p','','聖誕節版會把顧客換成聖誕老公公、馴鹿、小精靈和精靈女孩，吃完的評語也不一樣。下一場開始生效。')),
+      el('div','fr',el('strong','','碗的顏色'),...bowlB,el('p','','粉紅、天藍、草綠、鵝黃、淡紫一直都在。勾起來的顏色，以後每一次裝碗都會出現。')),
+      el('div','fr',el('strong','','苔光之境'),siteB,el('p','','學生得到的星星會存進苔光之境網站的星星總數。')),el('div','fr',el('strong','','每位顧客幾題'),num('q',1,5),p2),el('div','fr',el('strong','','要出哪些題目'),fr),el('div','fr',el('strong','','學生看的文字'),z,el('p','','按一下切換注音芫荽或沒有注音的正黑體。')),el('div','fr',el('strong','','文字題'),rs,el('p','','圖片題不會受影響。')))}
   if(tab==1){const ta=el('textarea');ta.id='bankText';ta.value=bank;ta.setAttribute('aria-label','文字題');ta.spellcheck=false;const w=el('div','warn');
     const chk=()=>{const{ok,bad}=parseBank(bank),l=ok.filter(tooLong),m=[];if(bad.length)m.push(`第 ${bad.join('、')} 行沒有答案，不會出現在遊戲裡。`);if(l.length)m.push('這幾題太長，遊戲裡要捲動才看得完，建議縮短：\n'+l.map(q=>'・'+q.q).join('\n'));w.textContent=m.join('\n');w.hidden=!m.length;need()};
     ta.oninput=()=>{bank=ta.value;save('bank');clearTimeout(bankT);bankT=setTimeout(chk,400)};
@@ -741,7 +752,7 @@ addEventListener('resize',layout);
 
 /* ===== 開機 ===== */
 (async()=>{await Art.init();await store.open();
-  const g=await Promise.all(['cfg','bank','imgs','ov','sess','site'].map(store.get));if(g[0])cfg={...cfg,...g[0]};if(typeof g[1]=='string')bank=g[1];if(g[2])imgs=g[2];if(g[3])ov=g[3];if(g[4])sess=g[4];if(g[5]&&Number.isFinite(g[5].total))site.total=Math.max(0,g[5].total);
+  const g=await Promise.all(['cfg','bank','imgs','ov','sess'].map(store.get));if(g[0])cfg={...cfg,...g[0]};if(typeof g[1]=='string')bank=g[1];if(g[2])imgs=g[2];if(g[3])ov=g[3];if(g[4])sess=g[4];
   sndLab();layout();requestAnimationFrame(loop);home();try{await document.fonts.load('30px Iansui','湯圓')}catch(e){}if(cur)drawAsk();else fit($('dlg'));
   if(!db)toast('這個瀏覽器不能記住題庫，請用「匯出題庫」存檔。')})();
 
