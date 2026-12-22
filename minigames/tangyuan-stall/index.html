@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="assets/bpmf-iansui-core.woff2" as="font" type="font/woff2" crossorigin>
 <title>冬夜湯圓攤</title>
 <meta name="claude:search" content="線上課用的明亮可愛的像素風湯圓攤遊戲。動物顧客上門點湯圓，學生口頭回答題目，老師點選答案，答對就播放揉麵團、擀平、包餡、裝碗的動畫。可以自己編題庫、上傳圖片題、切換注音，打烊時結算星星。">
 <style>
@@ -13,7 +14,7 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #4a78d8;outline-offset:2px}
 canvas{image-rendering:pixelated}
-.stu{font-family:Iansui,var(--tc);line-height:1.36}
+.stu{font-family:Iansui,IansuiAll,var(--tc);line-height:1.36}
 .bd>.stu{display:block;text-wrap:balance}
 .nozy .stu{font-family:var(--tc);font-weight:600;line-height:1.45}
 #app{height:100%;display:flex;flex-direction:column;align-items:center;background:var(--night)}
@@ -152,13 +153,14 @@ code{background:var(--paper2);padding:1px 6px;font-family:var(--tc)}
 </div>
 <style>
 /* 注音芫荽 Bpmf Iansui：Copyright 2025 The Bpmf Project Authors (https://github.com/ButTaiwan/bpmfvs)，SIL Open Font License 1.1 (https://scripts.sil.org/OFL)。破音字詞庫同一專案，Apache License 2.0。 */
-@font-face{font-family:Iansui;font-display:swap;src:url(assets/bpmf-iansui.woff2) format('woff2')}
+@font-face{font-family:Iansui;font-display:swap;src:url(assets/bpmf-iansui-core.woff2) format('woff2')}
+@font-face{font-family:IansuiAll;font-display:swap;src:url(assets/bpmf-iansui.woff2) format('woff2')}
 </style>
 <script>
-const ANIMALS="assets/animals.png";
+const ANIMALS="assets/animals.webp";
 const XMAS="assets/xmas.webp";
-const HANDS="assets/hands.png";
-const KNEAD="assets/knead.png";
+const HANDS="assets/hands.webp";
+const KNEAD="assets/knead.webp";
 </script>
 <script>
 /* ===== 可替換的內容：想改成披薩店、飲料店，先改這裡的文字 ===== */
@@ -757,7 +759,8 @@ try{new ResizeObserver(()=>{if(innerWidth>0&&innerHeight>44)layout()}).observe(d
 /* ===== 開機 ===== */
 (async()=>{await Art.init();await store.open();
   const g=await Promise.all(['cfg','bank','imgs','ov','sess'].map(store.get));if(g[0])cfg={...cfg,...g[0]};if(typeof g[1]=='string')bank=g[1];if(g[2])imgs=g[2];if(g[3])ov=g[3];if(g[4])sess=g[4];
-  sndLab();layout();requestAnimationFrame(loop);home();try{await document.fonts.load('30px Iansui','湯圓')}catch(e){}if(cur)drawAsk();else fit($('dlg'));
+  sndLab();layout();requestAnimationFrame(loop);home();try{await document.fonts.load('30px Iansui','湯圓')}catch(e){}
+  if(bank!=BANK||imgs.some(m=>m.q||m.a||m.w.some(x=>x)))document.fonts.load('30px IansuiAll','字').catch(()=>{});if(cur)drawAsk();else fit($('dlg'));
   if(!db)toast('這個瀏覽器不能記住題庫，請用「匯出題庫」存檔。')})();
 
 </script>
